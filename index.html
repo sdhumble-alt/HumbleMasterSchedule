@@ -314,7 +314,9 @@ table.chg td.to { color: #1e2a3a; font-weight: 600; }
 
 /* Schedule grid */
 .grid-scroll { overflow-x: auto; }
-table.sched { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 9pt; }
+table.sched { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 9pt; table-layout: fixed; }
+table.sched col.c-teacher { width: 150px; }
+table.sched td.cell .chip { min-width: 0; overflow: hidden; }
 table.sched thead th {
   background: var(--card-header-bg); color: var(--card-header-title); font-size: 8.5pt; font-weight: 700; text-transform: uppercase;
   letter-spacing: .04em; padding: 8px 6px; border-bottom: 1px solid var(--card-header-border); border-right: 1px solid var(--card-header-border);
@@ -531,6 +533,8 @@ body.print-fit #gridCard .opt-group-header { padding: 4px 10px; }
 body.print-fit #gridCard table.sched thead th { padding: 4px 4px; font-size: 7.5pt; position: static; }
 body.print-fit #gridCard td.cell { height: auto; min-width: 0; padding: 2px; }
 body.print-fit #gridCard th.row-head { padding: 2px 6px; min-width: 120px; width: 120px; }
+body.print-fit #gridCard table.sched { min-width: 0 !important; }
+body.print-fit #gridCard table.sched col.c-teacher { width: 120px; }
 body.print-fit #gridCard .rh-name { font-size: 8pt; gap: 4px; white-space: nowrap; }
 body.print-fit #gridCard .rh-name i { display: none; }
 body.print-fit #gridCard .room-tag { font-size: 6.5pt; padding: 0 3px; }
@@ -594,7 +598,7 @@ body.print-fit #gridCard tr.removed-row br { display: none; }
       <button class="top-btn" onclick="document.getElementById('fileInput').click()" title="Load a saved schedule file"><i class="ti ti-folder-open"></i> Load</button>
       <button class="top-btn" onclick="actionNewBlank()" title="Start a new blank schedule"><i class="ti ti-file-plus"></i> New</button>
       <button class="top-btn" onclick="window.print()" title="Print the schedule"><i class="ti ti-printer"></i> Print</button>
-      <div class="toolbar-ver">V 1.0.3 &mdash; 2026-12-14</div>
+      <div class="toolbar-ver">V 1.0.4 &mdash; 2026-12-14</div>
     </div>
   </header>
 
@@ -1414,7 +1418,8 @@ function renderTray(D) {
 
 function renderGrid(D) {
   const P = S.periods, L = periodLabels();
-  let h = '<table class="sched"><thead><tr><th>Teacher</th>';
+  // Fixed layout: teacher column 150px, every period column the same width
+  let h = `<table class="sched" style="min-width:${150 + P * 116}px"><colgroup><col class="c-teacher">${'<col>'.repeat(P)}</colgroup><thead><tr><th>Teacher</th>`;
   L.forEach(l => { h += `<th>${esc(l)}</th>`; });
   h += '</tr></thead><tbody>';
   if (!S.teachers.length) {
