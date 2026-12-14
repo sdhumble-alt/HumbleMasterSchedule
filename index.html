@@ -469,6 +469,9 @@ table.et td.calc.bad { color: var(--btn-danger); font-weight: 700; }
 table.et tr.new-row td:first-child .swatch { outline: 2px dashed #94a3b8; outline-offset: 1px; }
 table.et input.dup { border-color: var(--btn-danger) !important; background: #fdecee; }
 table.et td.muted { color: #64748b; }
+.et-rec { min-width: 40px; padding: 3px 8px; border-radius: 5px; border: 1px solid #b7ebd5; background: #e6f6ef; color: #006d50; font-weight: 700; font-size: 9pt; cursor: pointer; }
+.et-rec.off { border-color: #f5d29a; background: #fff6e6; color: #9a5b00; }
+.et-rec.off:hover { background: #ffeccc; }
 table.et tfoot td { background: var(--card-header-bg); font-weight: 700; color: #334155; padding: 7px 6px; border-top: 1px solid var(--card-header-border); position: sticky; bottom: 0; }
 
 /* Toast */
@@ -601,7 +604,7 @@ body.print-fit #gridCard tr.removed-row br { display: none; }
       <button class="top-btn" onclick="document.getElementById('fileInput').click()" title="Load a saved schedule file"><i class="ti ti-folder-open"></i> Load</button>
       <button class="top-btn" onclick="actionNewBlank()" title="Start a new blank schedule"><i class="ti ti-file-plus"></i> New</button>
       <button class="top-btn" onclick="window.print()" title="Print the schedule"><i class="ti ti-printer"></i> Print</button>
-      <div class="toolbar-ver">V 1.0.7 &mdash; 2026-12-14</div>
+      <div class="toolbar-ver">V 1.0.8 &mdash; 2026-12-14</div>
     </div>
   </header>
 
@@ -920,13 +923,14 @@ body.print-fit #gridCard tr.removed-row br { display: none; }
       <div class="action-banner" style="margin-bottom:10px"><i class="ti ti-clipboard" style="vertical-align:-1px"></i> Type in the cells, or copy rows from a spreadsheet (Course, Code, Enrollment, Target Size) and paste into any cell. Press <b>Enter</b> to move down a row.</div>
       <div class="et-wrap">
         <table class="et" id="etTable">
-          <thead><tr><th style="width:16px"></th><th>Course Name</th><th style="width:90px">Code</th><th style="width:96px">Enrollment</th><th style="width:86px">Target Size</th><th style="width:58px" title="Calculate sections from enrollment">Auto</th><th style="width:80px">Sections</th><th style="width:70px">Avg</th><th style="width:34px"></th></tr></thead>
+          <thead><tr><th style="width:16px"></th><th>Course Name</th><th style="width:90px">Code</th><th style="width:96px">Enrollment</th><th style="width:86px">Target Size</th><th style="width:92px" title="Enrollment ÷ target size, rounded to the nearest whole section">Recommended</th><th style="width:80px">Sections</th><th style="width:70px">Avg</th><th style="width:34px"></th></tr></thead>
           <tbody id="etBody"></tbody>
           <tfoot id="etFoot"></tfoot>
         </table>
       </div>
       <div class="btn-row" style="justify-content:space-between">
-        <button class="btn btn-secondary" onclick="etAddRow()"><i class="ti ti-row-insert-bottom"></i> Add Row</button>
+        <div style="display:flex;gap:6px"><button class="btn btn-secondary" onclick="etAddRow()"><i class="ti ti-row-insert-bottom"></i> Add Row</button>
+        <button class="btn btn-secondary" onclick="etUseAllRecommended()"><i class="ti ti-calculator"></i> Use All Recommended</button></div>
         <span class="field-hint" id="etNote"></span>
       </div>
     </div>
@@ -2425,8 +2429,8 @@ function etRender() {
       <td><input type="text" data-f="code" value="${esc(r.code)}" placeholder="CODE" maxlength="10"></td>
       <td><input type="number" data-f="enrollment" value="${r.enrollment}" min="0"></td>
       <td><input type="number" data-f="cap" value="${r.cap}" min="1"></td>
-      <td style="text-align:center"><input type="checkbox" data-f="auto" ${r.auto ? 'checked' : ''} title="Calculate sections from enrollment"></td>
-      <td><input type="number" data-f="sections" value="${etSections(r)}" min="0" max="60" ${r.auto ? 'disabled' : ''}></td>
+      <td class="calc"><button type="button" class="et-rec" data-rec="${i}" title="Use the recommended number"></button></td>
+      <td><input type="number" data-f="sections" value="${etSections(r)}" min="0" max="60"></td>
       <td class="calc" data-avg></td>
       <td><button class="icon-btn danger" data-del="${i}" title="Remove row" aria-label="Remove row">${ico('trash')}</button></td>
     </tr>`).join('');
@@ -2437,10 +2441,13 @@ function etUpdateRow(i) {
   const r = etRows[i];
   const tr = document.querySelector(`#etBody tr[data-i="${i}"]`);
   if (!tr) return;
-  const n = etSections(r);
+  const n = etSections(r), rec = recommendedSections(r.enrollment, r.cap);
   const secInput = tr.querySelector('[data-f=sections]');
-  if (r.auto) secInput.value = n;
-  secInput.disabled = r.auto;
+  if (r.auto && document.activeElement !== secInput) secInput.value = n;
+  const recBtn = tr.querySelector('[data-rec]');
+  recBtn.textContent = rec;
+  recBtn.classList.toggle('off', n !== rec);
+  recBtn.title = n !== rec ? `Recommended: ${rec}. Click to use it.` : 'Sections match the recommendation';
   const avgCell = tr.querySelector('[data-avg]');
   const avg = n ? r.enrollment / n : 0;
   avgCell.textContent = n ? avg.toFixed(1) : '—';
@@ -2458,6 +2465,10 @@ function etUpdateTotals() {
   const removed = S.courses.filter(c => !etRows.some(r => r.id === c.id)).length;
   document.getElementById('etNote').innerHTML = removed ? `<span class="bad-text">${removed} course${removed === 1 ? '' : 's'} will be deleted</span>` : (secs > slots ? 'More sections than teacher slots — some will stay unassigned.' : '');
 }
+function etUseAllRecommended() {
+  etRows.forEach(r => { r.sections = recommendedSections(r.enrollment, r.cap); r.auto = true; });
+  etRender();
+}
 function etAddRow(focus = true) {
   etRows.push(etBlankRow(etRows.length));
   etRender();
@@ -2468,14 +2479,20 @@ const etBody = document.getElementById('etBody');
 etBody.addEventListener('input', e => {
   const f = e.target.dataset.f; if (!f) return;
   const i = +e.target.closest('tr').dataset.i, r = etRows[i];
-  if (f === 'auto') r.auto = e.target.checked;
+  if (f === 'sections') { r.sections = Math.max(0, parseInt(e.target.value, 10) || 0); r.auto = false; }
   else if (f === 'name' || f === 'code') r[f] = e.target.value;
   else if (f === 'cap') r.cap = Math.max(1, parseInt(e.target.value, 10) || 1);
   else r[f] = Math.max(0, parseInt(e.target.value, 10) || 0);
   etUpdateRow(i); etUpdateTotals();
 });
-etBody.addEventListener('change', e => { if (e.target.dataset.f === 'auto') { const i = +e.target.closest('tr').dataset.i; etRows[i].auto = e.target.checked; etUpdateRow(i); etUpdateTotals(); } });
 etBody.addEventListener('click', e => {
+  const rb = e.target.closest('[data-rec]');
+  if (rb) {
+    const i = +rb.dataset.rec, r = etRows[i];
+    r.sections = recommendedSections(r.enrollment, r.cap); r.auto = true;
+    const inp = document.querySelector(`#etBody tr[data-i="${i}"] [data-f=sections]`); if (inp) inp.value = r.sections;
+    etUpdateRow(i); etUpdateTotals(); return;
+  }
   const del = e.target.closest('[data-del]'); if (!del) return;
   etRows.splice(+del.dataset.del, 1);
   etRender();
