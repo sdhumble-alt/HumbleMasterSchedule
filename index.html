@@ -601,7 +601,7 @@ body.print-fit #gridCard tr.removed-row br { display: none; }
       <button class="top-btn" onclick="document.getElementById('fileInput').click()" title="Load a saved schedule file"><i class="ti ti-folder-open"></i> Load</button>
       <button class="top-btn" onclick="actionNewBlank()" title="Start a new blank schedule"><i class="ti ti-file-plus"></i> New</button>
       <button class="top-btn" onclick="window.print()" title="Print the schedule"><i class="ti ti-printer"></i> Print</button>
-      <div class="toolbar-ver">V 1.0.6 &mdash; 2026-12-14</div>
+      <div class="toolbar-ver">V 1.0.7 &mdash; 2026-12-14</div>
     </div>
   </header>
 
@@ -636,6 +636,7 @@ body.print-fit #gridCard tr.removed-row br { display: none; }
               <button class="act-btn" onclick="actionRecalcSections()"><i class="ti ti-calculator"></i> Recalc Sections</button>
               <button class="act-btn" onclick="openEnrollTable()"><i class="ti ti-table"></i> Enrollment Table</button>
               <button class="act-btn" onclick="openSisTable()"><i class="ti ti-hash"></i> SIS Numbers</button>
+              <button class="act-btn" id="btnClearSections" onclick="actionDeleteAllSections()" style="grid-column:1 / -1;color:var(--btn-danger)"><i class="ti ti-trash"></i> <span>Delete All Sections</span></button>
             </div>
           </div>
         </div>
@@ -1797,6 +1798,21 @@ function actionUnassignAll() {
   render();
   toast(`${movable.length} section${movable.length === 1 ? '' : 's'} moved to the tray. Locked sections and preps kept.`);
 }
+async function actionDeleteAllSections() {
+  const n = S.sections.length;
+  if (!n) { toast('There are no sections to delete.'); return; }
+  const w = inWhatIf();
+  const ok = await confirmBox(w ? 'Collapse All Sections' : 'Delete All Sections',
+    `${w ? 'Collapse' : 'Delete'} all <b>${n}</b> section${n === 1 ? '' : 's'} from every course? Courses, enrollment, teachers and preps stay. Each course is set to 0 sections. (You can Undo, or use Recalc Sections to rebuild them from enrollment.)`,
+    w ? 'Collapse All' : 'Delete All');
+  if (!ok) return;
+  saveState();
+  S.sections = [];
+  S.courses.forEach(c => { c.sections = 0; c.auto = false; });
+  selectedSec = null;
+  render();
+  toast(`${n} section${n === 1 ? '' : 's'} ${w ? 'collapsed' : 'deleted'}. Undo brings them back.`);
+}
 function actionRecalcSections() {
   if (!S.courses.length) return;
   saveState();
@@ -2651,6 +2667,8 @@ function renderScenarios() {
   sel.title = scn.main ? 'Main Schedule' : `What-if: ${scn.name}`;
   document.querySelector('.scn-wrap').classList.toggle('is-whatif', !scn.main);
   document.getElementById('scnIco').innerHTML = ico(scn.main ? 'star' : 'git-branch');
+  const clr = document.querySelector('#btnClearSections span');
+  if (clr) clr.textContent = scn.main ? 'Delete All Sections' : 'Collapse All Sections';
   document.getElementById('scnActions').innerHTML = scn.main
     ? `<span class="lbl">Main Schedule</span>
        <button class="link-btn" onclick="newWhatIf('main')"><i class="ti ti-git-branch"></i> New What-If</button>
