@@ -302,6 +302,13 @@ table.chg td.to { color: #1e2a3a; font-weight: 600; }
 .col-chip button { align-self: flex-start; margin-top: 4px; font-size: 7.5pt; font-weight: 700; padding: 1px 8px; border-radius: 5px; border: 1px solid #8fd3bd; background: #fff; color: var(--btn-green); cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-family: Arial, sans-serif; }
 .col-chip button:hover { background: #e6f7f2; }
 #tray .chip.cant-teach { border-style: dashed; opacity: .72; }
+.cpick { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; max-width: 360px; }
+.cpick-row-lbl { grid-column: 1 / -1; font-size: 7.5pt; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+.cpick button { aspect-ratio: 1; border-radius: 5px; border: 1px solid rgba(0,0,0,.15); cursor: pointer; padding: 0; position: relative; }
+.cpick button:hover { transform: scale(1.12); }
+.cpick button.sel { outline: 2.5px solid #1e2a3a; outline-offset: 1.5px; }
+.cpick-custom { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 8.5pt; color: #475569; }
+.cpick-custom input { width: 28px; height: 22px; padding: 0; border: 1px solid var(--card-border); border-radius: 4px; cursor: pointer; }
 .tray-empty { color: #64748b; font-size: 9.5pt; font-style: italic; padding: 10px; width: 100%; text-align: center; }
 .tray-filter { width: auto !important; padding: 3px 6px !important; font-size: 8.5pt !important; }
 
@@ -587,7 +594,7 @@ body.print-fit #gridCard tr.removed-row br { display: none; }
       <button class="top-btn" onclick="document.getElementById('fileInput').click()" title="Load a saved schedule file"><i class="ti ti-folder-open"></i> Load</button>
       <button class="top-btn" onclick="actionNewBlank()" title="Start a new blank schedule"><i class="ti ti-file-plus"></i> New</button>
       <button class="top-btn" onclick="window.print()" title="Print the schedule"><i class="ti ti-printer"></i> Print</button>
-      <div class="toolbar-ver">V 1.0.1 &mdash; 2026-12-14</div>
+      <div class="toolbar-ver">V 1.0.3 &mdash; 2026-12-14</div>
     </div>
   </header>
 
@@ -824,7 +831,10 @@ body.print-fit #gridCard tr.removed-row br { display: none; }
         <div class="field-row"><label for="cmCap">Target Class Size</label><input type="number" id="cmCap" min="1" step="1" oninput="cmAutoCalc()"></div>
       </div>
       <div class="field-hint" id="cmAvg" style="margin:-4px 0 10px"></div>
-      <div class="field-row"><label for="cmColor">Color</label><input type="color" id="cmColor"></div>
+      <div class="field-row"><label>Color</label>
+        <div class="cpick" id="cmPalette"></div>
+        <div class="cpick-custom"><input type="color" id="cmColor" oninput="cmPaintPalette()"><label for="cmColor">Custom color…</label></div>
+      </div>
       <div class="field-row" style="margin-bottom:0">
         <label>Teachers Who Can Teach This Course</label>
         <div class="check-list" id="cmTeachers"></div>
@@ -1054,6 +1064,28 @@ function initials(name) {
   if (!parts.length) return '?';
   return (parts.length === 1 ? parts[0].slice(0, 2) : parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
+// Main colors plus a lighter version of each (mixed with white)
+function lighten(hex, amt) {
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = v => Math.round(v + (255 - v) * amt).toString(16).padStart(2, '0');
+  return '#' + f(r) + f(g) + f(b);
+}
+const PALETTE_LIGHT = PALETTE.map(h => lighten(h, 0.5));
+function darken(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = v => Math.round(v * (1 - amt)).toString(16).padStart(2, '0');
+  return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255);
+}
+const PALETTE_DARK = PALETTE.map(h => darken(h, 0.35));
+function cmPaintPalette() {
+  const cur = document.getElementById('cmColor').value.toLowerCase();
+  const btn = h => `<button type="button" style="background:${h}" title="${h}" class="${h.toLowerCase() === cur ? 'sel' : ''}" onclick="cmPickColor('${h}')"></button>`;
+  document.getElementById('cmPalette').innerHTML =
+    '<div class="cpick-row-lbl">Main</div>' + PALETTE.map(btn).join('') +
+    '<div class="cpick-row-lbl">Lighter</div>' + PALETTE_LIGHT.map(btn).join('') +
+    '<div class="cpick-row-lbl">Darker</div>' + PALETTE_DARK.map(btn).join('');
+}
+function cmPickColor(h) { document.getElementById('cmColor').value = h; cmPaintPalette(); }
 function tint(hex, a) {
   const n = parseInt(String(hex).replace('#', ''), 16);
   if (isNaN(n)) return '#f1f5f9';
@@ -1807,6 +1839,7 @@ function openCourseModal(cid) {
   cmDraft = c ? (D0.byCourse.get(c.id) || []).slice().sort((a, b) => D0.num.get(a.id) - D0.num.get(b.id)).map(x => ({ id: x.id, sis: x.sis || '' })) : [];
   cmShowTab(cmOpenTab || 'details'); cmOpenTab = null;
   document.getElementById('cmColor').value = c ? c.color : PALETTE[S.courses.length % PALETTE.length];
+  cmPaintPalette();
   const tl = document.getElementById('cmTeachers');
   tl.innerHTML = S.teachers.length ? S.teachers.map(t => `<div class="toggle-row"><input type="checkbox" id="cmT${t.id}" value="${t.id}" ${c && t.quals.includes(c.id) ? 'checked' : ''}><label for="cmT${t.id}">${esc(t.name)}</label></div>`).join('')
     : '<div class="field-hint" style="grid-column:1/-1">Add teachers first, then mark who teaches this course.</div>';
