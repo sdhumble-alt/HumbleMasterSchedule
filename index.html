@@ -394,6 +394,19 @@ td.cell .chip { display: flex; flex-direction: column; height: 100%; }
 .tchip { background: #1e2a3a; color: #fff; border-radius: 3px; padding: 0 4px; font-size: 7pt; font-weight: 700; }
 
 /* Coverage table */
+table.who { width: 100%; border-collapse: collapse; font-size: 9pt; }
+table.who th, table.who td { border-bottom: 1px solid #eef2f6; border-right: 1px solid #eef2f6; padding: 6px 6px; text-align: center; vertical-align: middle; }
+table.who thead th { background: var(--card-header-bg); font-size: 8pt; color: #334155; border-bottom: 1px solid var(--card-header-border); line-height: 1.2; }
+table.who thead th .who-code { display: block; font-size: 7.5pt; color: #64748b; font-weight: 600; margin-top: 2px; }
+table.who thead th .swatch { display: block; margin: 0 auto 4px; width: 12px; height: 12px; }
+table.who th.who-t { text-align: left; white-space: nowrap; padding-left: 12px; cursor: pointer; background: #fcfdfe; font-size: 9pt; }
+table.who th.who-t:hover { background: #eef3fb; }
+table.who th.who-t small { display: block; font-weight: 500; color: #64748b; font-size: 7.5pt; }
+table.who td.who-n { font-weight: 800; font-size: 10pt; color: #1e2a3a; }
+table.who td.who-tot, table.who tfoot td { background: var(--card-header-bg); font-weight: 700; color: #334155; font-size: 8.5pt; }
+table.who tfoot td { border-top: 1px solid var(--card-header-border); }
+.who-can { color: #94a3b8; font-weight: 700; }
+table.who tr.focus th.who-t, table.who tr.focus td { box-shadow: inset 0 0 0 9999px rgba(50,102,173,.06); }
 table.cov { width: 100%; border-collapse: collapse; font-size: 9pt; }
 table.cov th {
   text-align: left; font-size: 8pt; text-transform: uppercase; letter-spacing: .04em; color: var(--card-header-title);
@@ -582,7 +595,7 @@ body.print-fit #gridCard tr.removed-row br { display: none; }
   .opt-group-header { break-after: avoid; }
   table thead { display: table-header-group; }
   table tr { break-inside: avoid; }
-  #changesCard, #coverageCard { break-before: page; }
+  #changesCard, #coverageCard, #whoCard { break-before: page; }
   td.cell.tgt-ok, td.cell.tgt-warn { background: #fff; }
 }
 </style>
@@ -604,7 +617,7 @@ body.print-fit #gridCard tr.removed-row br { display: none; }
       <button class="top-btn" onclick="document.getElementById('fileInput').click()" title="Load a saved schedule file"><i class="ti ti-folder-open"></i> Load</button>
       <button class="top-btn" onclick="actionNewBlank()" title="Start a new blank schedule"><i class="ti ti-file-plus"></i> New</button>
       <button class="top-btn" onclick="window.print()" title="Print the schedule"><i class="ti ti-printer"></i> Print</button>
-      <div class="toolbar-ver">V 1.0.8 &mdash; 2026-12-14</div>
+      <div class="toolbar-ver">V 1.0.11 &mdash; 2026-12-14</div>
     </div>
   </header>
 
@@ -639,7 +652,8 @@ body.print-fit #gridCard tr.removed-row br { display: none; }
               <button class="act-btn" onclick="actionRecalcSections()"><i class="ti ti-calculator"></i> Recalc Sections</button>
               <button class="act-btn" onclick="openEnrollTable()"><i class="ti ti-table"></i> Enrollment Table</button>
               <button class="act-btn" onclick="openSisTable()"><i class="ti ti-hash"></i> SIS Numbers</button>
-              <button class="act-btn" id="btnClearSections" onclick="actionDeleteAllSections()" style="grid-column:1 / -1;color:var(--btn-danger)"><i class="ti ti-trash"></i> <span>Delete All Sections</span></button>
+              <button class="act-btn" onclick="actionClearSchedule()" style="color:var(--btn-danger)"><i class="ti ti-eraser"></i> Clear Schedule</button>
+              <button class="act-btn" id="btnClearSections" onclick="actionDeleteAllSections()" style="color:var(--btn-danger)"><i class="ti ti-trash"></i> <span>Delete All Sections</span></button>
             </div>
           </div>
         </div>
@@ -803,6 +817,15 @@ body.print-fit #gridCard tr.removed-row br { display: none; }
             <div class="opt-group-header-left"><i class="ti ti-chart-bar"></i><span class="opt-group-title">Course Coverage &amp; Enrollment</span></div>
           </div>
           <div class="grid-scroll" id="coverageWrap"></div>
+        </div>
+
+        <!-- Who Teaches What -->
+        <div class="stage-card" id="whoCard">
+          <div class="opt-group-header">
+            <div class="opt-group-header-left"><i class="ti ti-users-group"></i><span class="opt-group-title">Who Teaches What</span></div>
+            <span class="field-hint no-print" style="margin:0">Number = sections assigned · <span class="who-can">✓</span> = on their course list, not assigned · click a teacher to focus</span>
+          </div>
+          <div class="grid-scroll" id="whoWrap"></div>
         </div>
        </td></tr></tbody></table>
       </section>
@@ -1038,7 +1061,7 @@ function isPlaced(s) { return s.teacherId != null && s.period != null; }
 // ════════════════════════════════════════════════
 //  BUILT-IN ICONS (no internet needed)
 // ════════════════════════════════════════════════
-const ICONS = {"hash": "<path d=\"M5 9h14M5 15h14M11 4 7 20M17 4l-4 16\"/>", "user-x": "<circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M17 9l4 4M21 9l-4 4\"/>", "user-check": "<circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M15 11l2 2 4-4\"/>", "search": "<circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"M21 21l-6-6\"/>", "search-off": "<circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"M21 21l-6-6M7 10h6\"/>", "adjustments": "<path d=\"M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1\"/><circle cx=\"14\" cy=\"6\" r=\"2\"/><circle cx=\"8\" cy=\"12\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/>", "alert-circle": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8v4M12 16h.01\"/>", "alert-triangle": "<path d=\"M10.24 3.96L2.47 17.5a2 2 0 0 0 1.73 3h15.6a2 2 0 0 0 1.73-3L13.76 3.96a2 2 0 0 0-3.52 0z\"/><path d=\"M12 9v4M12 17h.01\"/>", "arrow-back-up": "<path d=\"M9 14l-4-4 4-4\"/><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\"/>", "arrows-shuffle": "<path d=\"M18 4l3 3-3 3\"/><path d=\"M18 20l3-3-3-3\"/><path d=\"M3 7h3a5 5 0 0 1 5 5 5 5 0 0 0 5 5h5\"/><path d=\"M21 7h-5a5 5 0 0 0-3 1M9 16a5 5 0 0 1-3 1H3\"/>", "book": "<path d=\"M3 19a9 9 0 0 1 9 0 9 9 0 0 1 9 0\"/><path d=\"M3 6a9 9 0 0 1 9 0 9 9 0 0 1 9 0\"/><path d=\"M3 6v13M12 6v13M21 6v13\"/>", "books": "<rect x=\"4\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\"/><rect x=\"9\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\"/><path d=\"M4 8h5M9 16h5\"/><path d=\"M14.5 6.5l3.9-1 3.6 14-3.9 1z\"/>", "calculator": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><rect x=\"8\" y=\"7\" width=\"8\" height=\"3\" rx=\"1\"/><path d=\"M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01M16 17h.01\"/>", "chart-bar": "<rect x=\"3\" y=\"12\" width=\"5\" height=\"8\" rx=\"1\"/><rect x=\"9.5\" y=\"8\" width=\"5\" height=\"12\" rx=\"1\"/><rect x=\"16\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\"/>", "check": "<path d=\"M5 12l5 5L20 7\"/>", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9 12l2 2 4-4\"/>", "clipboard": "<path d=\"M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2\"/><rect x=\"9\" y=\"3\" width=\"6\" height=\"4\" rx=\"2\"/>", "cloud-check": "<path d=\"M11 18H6.66C4.08 18 2 16 2 13.52s2.08-4.48 4.66-4.48c.39-1.76 1.79-3.2 3.67-3.77 1.88-.57 3.96-.2 5.44 1 1.49 1.19 2.16 3 1.77 4.77h.99c1.39 0 2.59.82 3.14 2\"/><path d=\"M15 19l2 2 4-4\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2\"/>", "device-floppy": "<path d=\"M6 4h10l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2\"/><path d=\"M14 4v4H8V4\"/><circle cx=\"12\" cy=\"14\" r=\"2\"/>", "door": "<path d=\"M14 12v.01M3 21h18M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/>", "download": "<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 11l5 5 5-5M12 4v12\"/>", "file-plus": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z\"/><path d=\"M12 11v6M9 14h6\"/>", "file-spreadsheet": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z\"/><path d=\"M8 11h8v7H8zM8 14.5h8M11 11v7\"/>", "flask": "<path d=\"M9 3h6M10 9h4M10 3v6L5.2 19.5A1 1 0 0 0 6.1 21h11.8a1 1 0 0 0 .9-1.5L14 9V3\"/>", "fold": "<path d=\"M12 3v6l3-3M9 6l3 3M12 21v-6l3 3M9 18l3-3M4 12h1M9 12h1M14 12h1M19 12h1\"/>", "fold-down": "<path d=\"M12 11v8l3-3M9 16l3 3M4 7h1M9 7h1M14 7h1M19 7h1\"/>", "folder-open": "<path d=\"M5 19l2.76-7.35A1 1 0 0 1 8.69 11H21a1 1 0 0 1 .99 1.16l-1 5.21A2 2 0 0 1 19.03 19H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v2\"/>", "git-branch": "<circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"6\" r=\"2\"/><circle cx=\"17\" cy=\"6\" r=\"2\"/><path d=\"M7 8v8M17 8v2a4 4 0 0 1-4 4H7\"/>", "inbox": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M4 13h3l3 3h4l3-3h3\"/>", "info-circle": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8h.01M11 12h1v4h1\"/>", "keyboard": "<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><path d=\"M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M10 14h4\"/>", "layout-grid": "<rect x=\"4\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"14\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"4\" y=\"14\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"6\" height=\"6\" rx=\"1\"/>", "loader-2": "<path d=\"M12 3a9 9 0 1 0 9 9\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><circle cx=\"12\" cy=\"16\" r=\"1\"/><path d=\"M8 11V7a4 4 0 1 1 8 0v4\"/>", "lock-open": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><circle cx=\"12\" cy=\"16\" r=\"1\"/><path d=\"M8 11V7a4 4 0 0 1 8 0\"/>", "pencil": "<path d=\"M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4\"/><path d=\"M13.5 6.5l4 4\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "printer": "<path d=\"M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2\"/><path d=\"M17 9V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4\"/><rect x=\"7\" y=\"13\" width=\"10\" height=\"8\" rx=\"2\"/>", "row-insert-bottom": "<path d=\"M20 6v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1z\"/><path d=\"M12 15v4M10 17h4\"/>", "settings": "<path d=\"M10.33 4.32c.43-1.76 2.92-1.76 3.35 0a1.72 1.72 0 0 0 2.57 1.07c1.54-.94 3.31.83 2.37 2.37a1.72 1.72 0 0 0 1.07 2.57c1.76.43 1.76 2.92 0 3.35a1.72 1.72 0 0 0-1.07 2.57c.94 1.54-.83 3.31-2.37 2.37a1.72 1.72 0 0 0-2.57 1.07c-.43 1.76-2.92 1.76-3.35 0a1.72 1.72 0 0 0-2.57-1.07c-1.54.94-3.31-.83-2.37-2.37a1.72 1.72 0 0 0-1.07-2.57c-1.76-.43-1.76-2.92 0-3.35a1.72 1.72 0 0 0 1.07-2.57c-.94-1.54.83-3.31 2.37-2.37 1 .61 2.3.07 2.57-1.07z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "sort-a-z": "<path d=\"M4 16V7.5a2 2 0 1 1 4 0V16M4 12h4\"/><path d=\"M14 7h6l-6 10h6\"/>", "square-dashed": "<path d=\"M8 4H6a2 2 0 0 0-2 2v2M14 4h-4M16 4h2a2 2 0 0 1 2 2v2M20 10v4M20 16v2a2 2 0 0 1-2 2h-2M14 20h-4M8 20H6a2 2 0 0 1-2-2v-2M4 14v-4\"/>", "star": "<path d=\"M12 17.75l-6.17 3.25 1.18-6.88-5-4.87 6.9-1L12 2l3.09 6.25 6.9 1-5 4.87 1.18 6.88z\"/>", "table": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M10 4v16\"/>", "tools": "<path d=\"M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2.12 2.12 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10\"/>", "trash": "<path d=\"M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3\"/>", "user": "<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2\"/>", "user-plus": "<circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 11h6M19 8v6\"/>", "users": "<circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85\"/>", "users-group": "<circle cx=\"12\" cy=\"8\" r=\"3\"/><circle cx=\"5\" cy=\"10\" r=\"2\"/><circle cx=\"19\" cy=\"10\" r=\"2\"/><path d=\"M7 20v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1M2 19v-1a2 2 0 0 1 2-2h1M22 19v-1a2 2 0 0 0-2-2h-1\"/>", "wand": "<path d=\"M6 21L21 6l-3-3L3 18l3 3M15 6l3 3\"/><path d=\"M9 3a2 2 0 0 0 2 2 2 2 0 0 0-2 2 2 2 0 0 0-2-2 2 2 0 0 0 2-2M19 13a2 2 0 0 0 2 2 2 2 0 0 0-2 2 2 2 0 0 0-2-2 2 2 0 0 0 2-2\"/>", "x": "<path d=\"M18 6L6 18M6 6l12 12\"/>", "grip-vertical": "<circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>", "chevron-down": "<path d=\"M6 9l6 6 6-6\"/>"};
+const ICONS = {"eraser": "<path d=\"M19 20H8.5l-4.21-4.3a1 1 0 0 1 0-1.41l10-10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41L11.5 20\"/><path d=\"M18 13.3L11.7 7\"/>", "hash": "<path d=\"M5 9h14M5 15h14M11 4 7 20M17 4l-4 16\"/>", "user-x": "<circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M17 9l4 4M21 9l-4 4\"/>", "user-check": "<circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M15 11l2 2 4-4\"/>", "search": "<circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"M21 21l-6-6\"/>", "search-off": "<circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"M21 21l-6-6M7 10h6\"/>", "adjustments": "<path d=\"M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1\"/><circle cx=\"14\" cy=\"6\" r=\"2\"/><circle cx=\"8\" cy=\"12\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/>", "alert-circle": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8v4M12 16h.01\"/>", "alert-triangle": "<path d=\"M10.24 3.96L2.47 17.5a2 2 0 0 0 1.73 3h15.6a2 2 0 0 0 1.73-3L13.76 3.96a2 2 0 0 0-3.52 0z\"/><path d=\"M12 9v4M12 17h.01\"/>", "arrow-back-up": "<path d=\"M9 14l-4-4 4-4\"/><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\"/>", "arrows-shuffle": "<path d=\"M18 4l3 3-3 3\"/><path d=\"M18 20l3-3-3-3\"/><path d=\"M3 7h3a5 5 0 0 1 5 5 5 5 0 0 0 5 5h5\"/><path d=\"M21 7h-5a5 5 0 0 0-3 1M9 16a5 5 0 0 1-3 1H3\"/>", "book": "<path d=\"M3 19a9 9 0 0 1 9 0 9 9 0 0 1 9 0\"/><path d=\"M3 6a9 9 0 0 1 9 0 9 9 0 0 1 9 0\"/><path d=\"M3 6v13M12 6v13M21 6v13\"/>", "books": "<rect x=\"4\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\"/><rect x=\"9\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\"/><path d=\"M4 8h5M9 16h5\"/><path d=\"M14.5 6.5l3.9-1 3.6 14-3.9 1z\"/>", "calculator": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><rect x=\"8\" y=\"7\" width=\"8\" height=\"3\" rx=\"1\"/><path d=\"M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01M16 17h.01\"/>", "chart-bar": "<rect x=\"3\" y=\"12\" width=\"5\" height=\"8\" rx=\"1\"/><rect x=\"9.5\" y=\"8\" width=\"5\" height=\"12\" rx=\"1\"/><rect x=\"16\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\"/>", "check": "<path d=\"M5 12l5 5L20 7\"/>", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9 12l2 2 4-4\"/>", "clipboard": "<path d=\"M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2\"/><rect x=\"9\" y=\"3\" width=\"6\" height=\"4\" rx=\"2\"/>", "cloud-check": "<path d=\"M11 18H6.66C4.08 18 2 16 2 13.52s2.08-4.48 4.66-4.48c.39-1.76 1.79-3.2 3.67-3.77 1.88-.57 3.96-.2 5.44 1 1.49 1.19 2.16 3 1.77 4.77h.99c1.39 0 2.59.82 3.14 2\"/><path d=\"M15 19l2 2 4-4\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2\"/>", "device-floppy": "<path d=\"M6 4h10l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2\"/><path d=\"M14 4v4H8V4\"/><circle cx=\"12\" cy=\"14\" r=\"2\"/>", "door": "<path d=\"M14 12v.01M3 21h18M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/>", "download": "<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 11l5 5 5-5M12 4v12\"/>", "file-plus": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z\"/><path d=\"M12 11v6M9 14h6\"/>", "file-spreadsheet": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z\"/><path d=\"M8 11h8v7H8zM8 14.5h8M11 11v7\"/>", "flask": "<path d=\"M9 3h6M10 9h4M10 3v6L5.2 19.5A1 1 0 0 0 6.1 21h11.8a1 1 0 0 0 .9-1.5L14 9V3\"/>", "fold": "<path d=\"M12 3v6l3-3M9 6l3 3M12 21v-6l3 3M9 18l3-3M4 12h1M9 12h1M14 12h1M19 12h1\"/>", "fold-down": "<path d=\"M12 11v8l3-3M9 16l3 3M4 7h1M9 7h1M14 7h1M19 7h1\"/>", "folder-open": "<path d=\"M5 19l2.76-7.35A1 1 0 0 1 8.69 11H21a1 1 0 0 1 .99 1.16l-1 5.21A2 2 0 0 1 19.03 19H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v2\"/>", "git-branch": "<circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"6\" r=\"2\"/><circle cx=\"17\" cy=\"6\" r=\"2\"/><path d=\"M7 8v8M17 8v2a4 4 0 0 1-4 4H7\"/>", "inbox": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M4 13h3l3 3h4l3-3h3\"/>", "info-circle": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8h.01M11 12h1v4h1\"/>", "keyboard": "<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><path d=\"M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M10 14h4\"/>", "layout-grid": "<rect x=\"4\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"14\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"4\" y=\"14\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"6\" height=\"6\" rx=\"1\"/>", "loader-2": "<path d=\"M12 3a9 9 0 1 0 9 9\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><circle cx=\"12\" cy=\"16\" r=\"1\"/><path d=\"M8 11V7a4 4 0 1 1 8 0v4\"/>", "lock-open": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><circle cx=\"12\" cy=\"16\" r=\"1\"/><path d=\"M8 11V7a4 4 0 0 1 8 0\"/>", "pencil": "<path d=\"M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4\"/><path d=\"M13.5 6.5l4 4\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "printer": "<path d=\"M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2\"/><path d=\"M17 9V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4\"/><rect x=\"7\" y=\"13\" width=\"10\" height=\"8\" rx=\"2\"/>", "row-insert-bottom": "<path d=\"M20 6v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1z\"/><path d=\"M12 15v4M10 17h4\"/>", "settings": "<path d=\"M10.33 4.32c.43-1.76 2.92-1.76 3.35 0a1.72 1.72 0 0 0 2.57 1.07c1.54-.94 3.31.83 2.37 2.37a1.72 1.72 0 0 0 1.07 2.57c1.76.43 1.76 2.92 0 3.35a1.72 1.72 0 0 0-1.07 2.57c.94 1.54-.83 3.31-2.37 2.37a1.72 1.72 0 0 0-2.57 1.07c-.43 1.76-2.92 1.76-3.35 0a1.72 1.72 0 0 0-2.57-1.07c-1.54.94-3.31-.83-2.37-2.37a1.72 1.72 0 0 0-1.07-2.57c-1.76-.43-1.76-2.92 0-3.35a1.72 1.72 0 0 0 1.07-2.57c-.94-1.54.83-3.31 2.37-2.37 1 .61 2.3.07 2.57-1.07z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "sort-a-z": "<path d=\"M4 16V7.5a2 2 0 1 1 4 0V16M4 12h4\"/><path d=\"M14 7h6l-6 10h6\"/>", "square-dashed": "<path d=\"M8 4H6a2 2 0 0 0-2 2v2M14 4h-4M16 4h2a2 2 0 0 1 2 2v2M20 10v4M20 16v2a2 2 0 0 1-2 2h-2M14 20h-4M8 20H6a2 2 0 0 1-2-2v-2M4 14v-4\"/>", "star": "<path d=\"M12 17.75l-6.17 3.25 1.18-6.88-5-4.87 6.9-1L12 2l3.09 6.25 6.9 1-5 4.87 1.18 6.88z\"/>", "table": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M10 4v16\"/>", "tools": "<path d=\"M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2.12 2.12 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10\"/>", "trash": "<path d=\"M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3\"/>", "user": "<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2\"/>", "user-plus": "<circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 11h6M19 8v6\"/>", "users": "<circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85\"/>", "users-group": "<circle cx=\"12\" cy=\"8\" r=\"3\"/><circle cx=\"5\" cy=\"10\" r=\"2\"/><circle cx=\"19\" cy=\"10\" r=\"2\"/><path d=\"M7 20v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1M2 19v-1a2 2 0 0 1 2-2h1M22 19v-1a2 2 0 0 0-2-2h-1\"/>", "wand": "<path d=\"M6 21L21 6l-3-3L3 18l3 3M15 6l3 3\"/><path d=\"M9 3a2 2 0 0 0 2 2 2 2 0 0 0-2 2 2 2 0 0 0-2-2 2 2 0 0 0 2-2M19 13a2 2 0 0 0 2 2 2 2 0 0 0-2 2 2 2 0 0 0-2-2 2 2 0 0 0 2-2\"/>", "x": "<path d=\"M18 6L6 18M6 6l12 12\"/>", "grip-vertical": "<circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>", "chevron-down": "<path d=\"M6 9l6 6 6-6\"/>"};
 const ICON_ALIAS = { plus: 'plus', pencil: 'pencil', trash: 'trash', grip: 'grip-vertical', chev: 'chevron-down' };
 function svgMarkup(name, cls) {
   const body = ICONS[name];
@@ -1286,6 +1309,7 @@ function render() {
   renderGrid(D);
   renderFocusBar();
   renderCoverage(D);
+  renderWho(D);
   renderChanges();
   renderInspector(D);
   persist();
@@ -1486,6 +1510,34 @@ function renderGrid(D) {
   document.getElementById('gridWrap').innerHTML = h;
 }
 
+function renderWho(D) {
+  const wrap = document.getElementById('whoWrap');
+  const T = activeTeachers();
+  if (!S.courses.length || !T.length) { wrap.innerHTML = '<div class="empty-row">Add courses and teachers to see who teaches what.</div>'; return; }
+  const count = new Map();
+  S.sections.forEach(s => { if (s.teacherId != null) { const k = s.teacherId + '|' + s.courseId; count.set(k, (count.get(k) || 0) + 1); } });
+  const ft = focusTeacher();
+  let h = `<table class="who"><thead><tr><th style="text-align:left;padding-left:12px">Teacher</th>` +
+    S.courses.map(c => `<th title="${esc(c.name)}"><span class="swatch" style="background:${c.color}"></span>${esc(c.name)}${c.code ? `<span class="who-code">${esc(c.code)}</span>` : ''}</th>`).join('') +
+    `<th>Sections</th><th>Preps</th></tr></thead><tbody>`;
+  const colTot = S.courses.map(() => 0);
+  T.forEach(t => {
+    let tot = 0, preps = 0;
+    const cells = S.courses.map((c, i) => {
+      const n = count.get(t.id + '|' + c.id) || 0;
+      tot += n; colTot[i] += n; if (n) preps++;
+      if (n) return `<td class="who-n" style="background:${tint(c.color, 0.16)}">${n}</td>`;
+      return `<td>${t.quals.includes(c.id) ? '<span class="who-can" title="On their course list">✓</span>' : ''}</td>`;
+    }).join('');
+    h += `<tr class="${ft && ft.id === t.id ? 'focus' : ''}"><th class="who-t" onclick="toggleFocus(${t.id})" title="Focus on ${esc(t.name)}">${esc(t.name)}${t.room ? `<small>Rm ${esc(t.room)}</small>` : ''}</th>${cells}
+      <td class="who-tot ${tot > t.maxSections ? 'bad-text' : ''}">${tot}/${t.maxSections}</td><td class="who-tot">${preps}</td></tr>`;
+  });
+  const secTot = S.courses.map(c => (D.byCourse.get(c.id) || []).length);
+  h += `</tbody><tfoot><tr><td style="text-align:left;padding-left:12px">Assigned</td>` +
+    colTot.map((n, i) => `<td class="${n < secTot[i] ? 'amber-text' : ''}" title="${n} of ${secTot[i]} sections have a teacher">${n}/${secTot[i]}</td>`).join('') +
+    `<td>${colTot.reduce((a, b) => a + b, 0)}</td><td></td></tr></tfoot></table>`;
+  wrap.innerHTML = h;
+}
 function renderCoverage(D) {
   const wrap = document.getElementById('coverageWrap');
   if (!S.courses.length) { wrap.innerHTML = '<div class="empty-row">No courses yet.</div>'; return; }
@@ -1801,6 +1853,21 @@ function actionUnassignAll() {
   S.teachers.forEach(t => Object.keys(t.preps).forEach(p => { if (t.preps[p] === 'auto') delete t.preps[p]; }));
   render();
   toast(`${movable.length} section${movable.length === 1 ? '' : 's'} moved to the tray. Locked sections and preps kept.`);
+}
+async function actionClearSchedule() {
+  const placed = S.sections.filter(s => isPlaced(s) || s.teacherId != null || s.locked);
+  const autoPreps = S.teachers.reduce((a, t) => a + Object.values(t.preps).filter(v => v === 'auto').length, 0);
+  if (!placed.length && !autoPreps) { toast('The schedule is already clear.'); return; }
+  const ok = await confirmBox('Clear Schedule',
+    `Move all <b>${placed.length}</b> placed section${placed.length === 1 ? '' : 's'} back to the Unassigned tray, including locked ones, and remove suggested preps? Courses, sections, teachers and locked preps stay. (You can Undo.)`,
+    'Clear Schedule');
+  if (!ok) return;
+  saveState();
+  placed.forEach(s => { s.teacherId = null; s.period = null; s.locked = false; });
+  S.teachers.forEach(t => Object.keys(t.preps).forEach(p => { if (t.preps[p] === 'auto') delete t.preps[p]; }));
+  selectedSec = null;
+  render();
+  toast(`Schedule cleared · ${placed.length} section${placed.length === 1 ? '' : 's'} moved to the tray.`);
 }
 async function actionDeleteAllSections() {
   const n = S.sections.length;
@@ -2458,10 +2525,11 @@ function etUpdateTotals() {
   const rows = etRows.filter(r => r.name.trim());
   const students = rows.reduce((a, r) => a + r.enrollment, 0);
   const secs = rows.reduce((a, r) => a + etSections(r), 0);
+  const recs = rows.reduce((a, r) => a + recommendedSections(r.enrollment, r.cap), 0);
   let slots = 0;
   activeTeachers().forEach(t => { slots += Math.min(t.maxSections, S.periods - Object.keys(t.preps).filter(p => t.preps[p] === 'locked').length); });
   document.getElementById('etFoot').innerHTML = `<tr><td></td><td>Totals · ${rows.length} course${rows.length === 1 ? '' : 's'}</td><td></td>
-    <td>${students.toLocaleString()}</td><td></td><td></td><td>${secs}</td><td colspan="2" style="font-weight:600;font-size:8.5pt" class="${secs > slots ? 'bad-text' : ''}">${slots} teacher slots</td></tr>`;
+    <td>${students.toLocaleString()}</td><td></td><td style="text-align:center" title="Total recommended sections">${recs}</td><td>${secs}</td><td colspan="2" style="font-weight:600;font-size:8.5pt" class="${secs > slots ? 'bad-text' : ''}">${slots} teacher slots</td></tr>`;
   const removed = S.courses.filter(c => !etRows.some(r => r.id === c.id)).length;
   document.getElementById('etNote').innerHTML = removed ? `<span class="bad-text">${removed} course${removed === 1 ? '' : 's'} will be deleted</span>` : (secs > slots ? 'More sections than teacher slots — some will stay unassigned.' : '');
 }
