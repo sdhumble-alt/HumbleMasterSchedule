@@ -1,0 +1,3324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Humble Master Schedule</title>
+<!-- Embedded Favicon: Schedule Grid -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e2a3a'/%3E%3Crect x='5' y='6' width='22' height='4' rx='1' fill='%23ffffff'/%3E%3Crect x='5' y='12' width='6' height='6' rx='1' fill='%230072B2'/%3E%3Crect x='13' y='12' width='6' height='6' rx='1' fill='%23009E73'/%3E%3Crect x='21' y='12' width='6' height='6' rx='1' fill='%23E69F00'/%3E%3Crect x='5' y='20' width='6' height='6' rx='1' fill='%23D55E00'/%3E%3Crect x='13' y='20' width='6' height='6' rx='1' fill='%2394a3b8'/%3E%3Crect x='21' y='20' width='6' height='6' rx='1' fill='%23CC79A7'/%3E%3C/svg%3E">
+<style>
+/* --- A HUMBLE UNIFIED STYLESHEET START --- */
+:root {
+  --header-bg: #1e2a3a;
+  --header-border: #12202e;
+  --header-title: #ffffff;
+  --header-sub: rgba(255, 255, 255, 0.65);
+  --header-ver: rgba(255, 255, 255, 0.45);
+  --app-window-bg: #f0f2f5;
+  --app-panel-bg: #ffffff;
+  --stage-bg: #f9fafc;
+  --card-border: #cbd5e1;
+  --card-header-bg: #f8fafc;
+  --card-header-border: #e2e8f0;
+  --card-header-title: #475569;
+  --card-header-icon: #64748b;
+  --input-border: #cbd5e1;
+  --input-border-hover: #94a3b8;
+  --input-border-focus: #3266ad;
+  --input-focus-ring: rgba(50, 102, 173, 0.15);
+  --input-text: #1e2a3a;
+  --input-label: #475569;
+  --btn-primary: #3266ad;
+  --btn-primary-hover: #185fa5;
+  --btn-secondary-border: #cbd5e1;
+  --btn-green: #1a7a3a;
+  --btn-green-hover: #145e2c;
+  --btn-danger: #b00020;
+  --btn-danger-hover: #8e001a;
+  --sidebar-min-width: 340px;
+  --sidebar-max-width: 380px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* Built-in icons */
+i.ti { display: inline-block; width: 1em; height: 1em; line-height: 1; vertical-align: -0.14em; flex-shrink: 0; font-style: normal; }
+i.ti > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  font-size: 11pt;
+  background: var(--app-window-bg);
+  color: var(--input-text);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#app { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; background: var(--app-panel-bg); }
+
+/* Header */
+#app-header {
+  background: var(--header-bg); padding: 10px 16px; display: flex; align-items: center;
+  justify-content: space-between; flex-shrink: 0; border-bottom: 1px solid var(--header-border);
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header-icon { height: 34px; width: 34px; display: block; border: 1.5px solid #ffffff; border-radius: 8px; padding: 1px; }
+.header-titles { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+#app-title { font-family: Georgia, 'Times New Roman', serif; font-size: 16px; font-weight: bold; color: var(--header-title); letter-spacing: 0.01em; line-height: 1.2; white-space: nowrap; }
+#app-subtitle { font-size: 10px; color: var(--header-sub); font-style: italic; white-space: nowrap; line-height: 1.2; }
+.toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.top-btn {
+  background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.25);
+  padding: 4px 9px; font-size: 8.5pt; font-family: Arial, sans-serif; font-weight: 600;
+  border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all .12s;
+}
+.top-btn:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4); }
+.top-btn.primary { background: var(--btn-primary); border-color: var(--btn-primary); }
+.top-btn.primary:hover { filter: brightness(1.1); }
+.top-btn i { font-size: 13px; }
+.toolbar-ver { font-size: 8pt; color: var(--header-ver); font-family: Arial, sans-serif; white-space: nowrap; margin-left: 16px; letter-spacing: 0.02em; }
+
+/* Split Content */
+.content { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+.split-layout {
+  display: grid; grid-template-columns: minmax(var(--sidebar-min-width), var(--sidebar-max-width)) minmax(0, 1fr);
+  gap: 18px; height: 100%; width: 100%; overflow: hidden; align-items: stretch; padding: 16px;
+}
+.split-left { height: 100%; overflow-y: auto; padding-right: 6px; }
+.split-right {
+  height: 100%; overflow-y: auto; background: var(--stage-bg); border: 1px solid var(--card-border);
+  border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0;
+}
+
+/* Cards & Option Groups */
+.opt-group { border: 1px solid var(--card-border); border-radius: 8px; margin-bottom: 14px; overflow: hidden; background: #ffffff; }
+.opt-group-header {
+  background: var(--card-header-bg); padding: 8px 12px; display: flex; align-items: center;
+  justify-content: space-between; border-bottom: 1px solid var(--card-header-border);
+}
+.opt-group-header-left { display: flex; align-items: center; gap: 6px; }
+.opt-group-header i { font-size: 14px; color: var(--card-header-icon); }
+.opt-group-title { font-size: 8.5pt; font-weight: 700; color: var(--card-header-title); text-transform: uppercase; letter-spacing: .05em; }
+.opt-group-body { padding: 12px; }
+/* Collapsible sidebar cards */
+.split-left .opt-group-header { cursor: pointer; user-select: none; }
+.split-left .opt-group-header:hover { background: #f1f5f9; }
+.split-left .opt-group-header:focus-visible { outline: 2px solid var(--btn-primary); outline-offset: -2px; }
+.hdr-right { display: flex; align-items: center; gap: 4px; }
+.svg-ico { width: 1em; height: 1em; display: block; flex-shrink: 0; pointer-events: none; }
+.svg-ico.inline { display: inline-block; vertical-align: -2px; }
+.collapse-chev { font-size: 15px; width: 15px; height: 15px; color: var(--card-header-icon); transition: transform .18s; display: inline-flex; }
+.opt-group.collapsed .collapse-chev { transform: rotate(-90deg); }
+.opt-group.collapsed .opt-group-header { border-bottom-color: transparent; }
+.opt-group.collapsed .opt-group-body { display: none; }
+.opt-group.collapsed .hdr-btn { display: none; }
+.collapse-all { font-size: 8pt; color: var(--btn-primary); background: none; border: none; cursor: pointer; font-weight: 700; font-family: Arial, sans-serif; display: inline-flex; align-items: center; gap: 3px; padding: 0 2px 8px; }
+.collapse-all:hover { text-decoration: underline; }
+.hdr-btn {
+  background: none; border: 1px solid transparent; border-radius: 5px; cursor: pointer; color: var(--btn-primary);
+  font-size: 8.5pt; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; font-family: Arial, sans-serif;
+}
+.hdr-btn i { color: var(--btn-primary) !important; font-size: 13px !important; }
+.hdr-btn:hover { background: #eef3fb; border-color: #c2dbfe; }
+
+/* Action Tiles */
+.action-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.act-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 4px;
+  background: #f8fafc; border: 1.5px solid var(--card-border); border-radius: 6px; cursor: pointer; font-size: 8.5pt;
+  font-family: Arial, sans-serif; font-weight: 600; color: #334155; transition: all .12s; text-align: center;
+}
+.act-btn:hover:not(:disabled) { background: #eef3fb; border-color: var(--btn-primary); color: #1e429f; }
+.act-btn:disabled { opacity: 0.4; cursor: not-allowed; background: #f1f5f9; }
+.act-btn i { font-size: 18px; }
+.act-btn.feature { background: #eef3fb; border-color: var(--btn-primary); color: #1e429f; }
+.act-btn.feature:hover:not(:disabled) { background: #dfe9f8; }
+
+/* Inputs & Form Elements */
+input[type=text], input[type=number], select {
+  border: 1.5px solid var(--input-border); border-radius: 6px; padding: 6px 9px; font-size: 10pt; font-family: Arial, sans-serif;
+  background: #ffffff; color: var(--input-text); outline: none; transition: border-color .15s, box-shadow .15s; min-width: 0; width: 100%;
+}
+input[type=text]:hover:not(:disabled), input[type=number]:hover:not(:disabled), select:hover:not(:disabled) { border-color: var(--input-border-hover); }
+input[type=text]:focus:not(:disabled), input[type=number]:focus:not(:disabled), select:focus:not(:disabled) {
+  border-color: var(--input-border-focus); border-width: 2px; box-shadow: 0 0 0 3px var(--input-focus-ring);
+}
+input:disabled, select:disabled { background: #f8fafc; color: #94a3b8; cursor: not-allowed; }
+input[type=color] { width: 100%; height: 32px; border: 1.5px solid var(--input-border); border-radius: 6px; padding: 2px; background: #fff; cursor: pointer; }
+.field-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.field-row label, .field-label { font-size: 9.5pt; color: var(--input-label); font-weight: 600; }
+.field-hint { font-size: 8.5pt; color: #64748b; font-style: italic; line-height: 1.35; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.toggle-row { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+.toggle-row label { font-size: 10pt; color: var(--input-text); cursor: pointer; user-select: none; }
+input[type=checkbox], input[type=radio] { width: 15px; height: 15px; cursor: pointer; flex-shrink: 0; accent-color: var(--btn-primary); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; border-radius: 6px; padding: 6px 12px;
+  font-size: 9.5pt; font-family: Arial, sans-serif; font-weight: 600; cursor: pointer; transition: all .12s ease-in-out;
+  border: none; white-space: nowrap;
+}
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--btn-primary); color: #ffffff; }
+.btn-primary:hover:not(:disabled) { background: var(--btn-primary-hover); }
+.btn-secondary { background: #ffffff; color: #334155; border: 1.5px solid var(--btn-secondary-border); }
+.btn-secondary:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+.btn-green { background: var(--btn-green); color: #ffffff; }
+.btn-green:hover:not(:disabled) { background: var(--btn-green-hover); }
+.btn-danger { background: var(--btn-danger); color: #ffffff; }
+.btn-danger:hover:not(:disabled) { background: var(--btn-danger-hover); }
+.btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+.btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+.action-banner {
+  background: #e8f0fe; border: 1px solid #c2dbfe; border-radius: 6px; padding: 8px 10px; font-size: 8.5pt;
+  color: #1e429f; line-height: 1.4;
+}
+.action-banner.warn { background: #fdf3e7; border-color: #f3d29b; color: #7a5200; }
+
+/* Course & Teacher Lists */
+.item-list { display: flex; flex-direction: column; gap: 6px; }
+.list-item {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--card-header-border);
+  border-radius: 6px; background: #fff; transition: border-color .12s, background .12s;
+}
+.list-item:hover { border-color: var(--input-border-hover); background: #f8fafc; }
+.swatch { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; border: 1px solid rgba(0,0,0,.12); }
+.avatar {
+  width: 26px; height: 26px; border-radius: 50%; background: #e2e8f0; color: #334155; font-size: 8pt; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: Arial, sans-serif;
+}
+.li-text { flex: 1; min-width: 0; cursor: pointer; }
+.li-name { font-size: 9.5pt; font-weight: 600; color: #1e2a3a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li-meta { font-size: 8pt; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li-meta .bad { color: var(--btn-danger); font-weight: 700; }
+.li-meta .amber { color: #9c6b00; font-weight: 700; }
+.icon-btn {
+  background: none; border: 1px solid transparent; border-radius: 5px; width: 26px; height: 26px; cursor: pointer;
+  color: #64748b; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;
+}
+.icon-btn:hover { background: #eef3fb; color: var(--btn-primary); border-color: #c2dbfe; }
+.icon-btn.danger:hover { background: #fdecee; color: var(--btn-danger); border-color: #f5c2c9; }
+.grip { cursor: grab; color: #94a3b8; display: inline-flex; align-items: center; justify-content: center; width: 14px; flex-shrink: 0; font-size: 15px; border-radius: 4px; outline: none; }
+.grip:hover, .grip:focus-visible { color: var(--btn-primary); background: #eef3fb; }
+.grip i { pointer-events: none; }
+.t-item.dragging, .c-item.dragging { opacity: .4; }
+.t-item.drop-before, .c-item.drop-before { box-shadow: 0 -3px 0 0 var(--btn-primary); }
+.t-item.drop-after, .c-item.drop-after { box-shadow: 0 3px 0 0 var(--btn-primary); }
+.sort-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.sort-btns { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 8pt; color: #64748b; font-weight: 600; }
+.btn-xs { padding: 2px 7px; font-size: 8pt; border-width: 1px; border-radius: 5px; gap: 3px; }
+.focus-btn { color: #94a3b8; }
+.focus-btn.on { color: #fff; background: var(--btn-primary); border-color: var(--btn-primary); }
+.focus-btn.on:hover { color: #fff; background: var(--btn-primary-hover); }
+.rh-focus {
+  background: none; border: 1px solid transparent; border-radius: 5px; width: 22px; height: 22px; cursor: pointer; color: #94a3b8;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; padding: 0;
+}
+.rh-focus:hover { background: #eef3fb; color: var(--btn-primary); border-color: #c2dbfe; }
+.rh-focus.on { background: var(--btn-primary); color: #fff; border-color: var(--btn-primary); }
+.rh-top { display: flex; align-items: flex-start; gap: 4px; }
+.rh-top .rh-name { flex: 1; min-width: 0; }
+.focus-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; background: #e8f0fe;
+  border-bottom: 1px solid #c2dbfe; font-size: 9pt; color: #1e429f;
+}
+.focus-bar .grow { flex: 1; min-width: 180px; }
+.focus-bar .toggle-row { margin: 0; }
+.focus-bar .toggle-row label { font-size: 9pt; color: #1e429f; font-weight: 600; }
+tr.focus-row th.row-head { background: #eef3fb; }
+.new-tag { font-size: 7pt; font-weight: 800; letter-spacing: .05em; color: #006d50; background: #e6f7f2; border: 1px solid #8fd3bd; border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+.removed-tag { font-size: 7pt; font-weight: 800; letter-spacing: .05em; color: var(--btn-danger); background: #fdecee; border: 1px solid #f5c2c9; border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+.strike { text-decoration: line-through; text-decoration-color: var(--btn-danger); text-decoration-thickness: 2px; color: #94a3b8 !important; }
+.list-item.is-removed { background: #fdf6f7; border-color: #f5c2c9; }
+.list-item.is-removed .avatar { opacity: .5; }
+.list-item.is-removed .li-meta { color: #b07a83; }
+.icon-btn.warn-btn:hover { background: #fdecee; color: var(--btn-danger); border-color: #f5c2c9; }
+.icon-btn.ok-btn { color: var(--btn-green); }
+.icon-btn.ok-btn:hover { background: #e6f7f2; color: var(--btn-green); border-color: #8fd3bd; }
+tr.removed-row th.row-head, tr.removed-row td.cell {
+  background-color: #fbf3f4;
+  background-image: linear-gradient(to bottom, transparent calc(50% - 1.5px), var(--btn-danger) calc(50% - 1.5px), var(--btn-danger) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+}
+tr.removed-row th.row-head { cursor: default; background-image: none; }
+tr.removed-row td.cell { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+tr.removed-row .rh-name, tr.removed-row .rh-meta { position: relative; background: #fbf3f4; display: inline-flex; padding-right: 4px; }
+.rh-restore {
+  position: relative; margin-top: 4px; background: #fff; border: 1px solid #8fd3bd; color: var(--btn-green); border-radius: 5px;
+  font-size: 7.5pt; font-weight: 700; padding: 1px 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-family: Arial, sans-serif;
+}
+.rh-restore:hover { background: #e6f7f2; }
+.chg-filters { display: flex; gap: 4px; flex-wrap: wrap; }
+.chg-filters button { font-size: 8pt; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--card-border); background: #fff; color: #475569; cursor: pointer; font-weight: 700; font-family: Arial, sans-serif; }
+.chg-filters button.on { background: var(--btn-primary); border-color: var(--btn-primary); color: #fff; }
+table.chg { width: 100%; border-collapse: collapse; font-size: 9pt; }
+table.chg th { text-align: left; font-size: 8pt; text-transform: uppercase; letter-spacing: .04em; color: var(--card-header-title); padding: 7px 10px; border-bottom: 1px solid var(--card-header-border); background: var(--card-header-bg); }
+table.chg td { padding: 6px 10px; border-bottom: 1px solid #eef2f6; color: #334155; vertical-align: top; }
+table.chg tr.grp td { background: #f8fafc; font-size: 8pt; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #64748b; padding: 5px 10px; }
+table.chg td.from { color: #64748b; }
+table.chg td.arrow { color: #94a3b8; width: 18px; text-align: center; padding-left: 0; padding-right: 0; }
+table.chg td.to { color: #1e2a3a; font-weight: 600; }
+.chg-kind { display: inline-block; font-size: 7pt; font-weight: 800; letter-spacing: .05em; border-radius: 4px; padding: 1px 6px; border: 1px solid; white-space: nowrap; }
+.chg-kind.added { color: #006d50; background: #e6f7f2; border-color: #8fd3bd; }
+.chg-kind.removed { color: var(--btn-danger); background: #fdecee; border-color: #f5c2c9; }
+.chg-kind.moved { color: #1d4f91; background: #e8f0fb; border-color: #b6cdee; }
+.chg-kind.collapsed { color: #5b3f86; background: #f1ecf8; border-color: #cdbbe6; }
+.chg-kind.changed { color: #7a5200; background: #fdf3e7; border-color: #f3d29b; }
+.chg-empty { padding: 18px; text-align: center; color: #64748b; font-style: italic; font-size: 9.5pt; }
+.chg-row-link { cursor: pointer; }
+.chg-row-link:hover td { background: #eef3fb; }
+.empty-note { color: #64748b; font-size: 9.5pt; font-style: italic; text-align: center; padding: 8px 0; }
+
+/* Stage */
+.stage-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+#stageTitle { font-family: Georgia, 'Times New Roman', serif; font-size: 17px; font-weight: bold; color: #1e2a3a; }
+#stageSub { font-size: 9pt; color: #64748b; margin-top: 2px; }
+.stat-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill {
+  background: #fff; border: 1px solid var(--card-border); border-radius: 999px; padding: 3px 10px; font-size: 8.5pt;
+  font-weight: 600; color: #475569; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+}
+.pill b { color: #1e2a3a; }
+.pill.warn { border-color: #E69F00; background: #fdf3e7; color: #7a5200; }
+.pill.ok { border-color: #8fd3bd; background: #e6f7f2; color: #006d50; }
+
+.stage-card { background: #fff; border: 1px solid var(--card-border); border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+.stage-card .opt-group-header { padding: 7px 12px; }
+
+/* Unassigned tray */
+#tray {
+  min-height: 64px; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; align-content: flex-start;
+  border: 1.5px dashed transparent; transition: background .12s, border-color .12s; max-height: 220px; overflow-y: auto;
+}
+#tray.drag-over { background: #eef3fb; border-color: var(--btn-primary); }
+#tray .chip { width: 128px; }
+#collapsedList { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; }
+.col-chip { width: 190px; border: 1px dashed #cdbbe6; border-left: 4px solid var(--cc); border-radius: 6px; padding: 5px 7px; background: #faf8fd; font-size: 8pt; color: #475569; display: flex; flex-direction: column; gap: 1px; }
+.col-chip .cn { font-weight: 700; font-size: 9pt; color: #1e2a3a; text-decoration: line-through; text-decoration-color: #8a6fbf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.col-chip .cl { font-weight: 700; color: #5b3f86; letter-spacing: .02em; }
+.col-chip .cw { color: #64748b; }
+.col-chip button { align-self: flex-start; margin-top: 4px; font-size: 7.5pt; font-weight: 700; padding: 1px 8px; border-radius: 5px; border: 1px solid #8fd3bd; background: #fff; color: var(--btn-green); cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-family: Arial, sans-serif; }
+.col-chip button:hover { background: #e6f7f2; }
+#tray .chip.cant-teach { border-style: dashed; opacity: .72; }
+.tray-empty { color: #64748b; font-size: 9.5pt; font-style: italic; padding: 10px; width: 100%; text-align: center; }
+.tray-filter { width: auto !important; padding: 3px 6px !important; font-size: 8.5pt !important; }
+
+/* Schedule grid */
+.grid-scroll { overflow-x: auto; }
+table.sched { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 9pt; }
+table.sched thead th {
+  background: var(--card-header-bg); color: var(--card-header-title); font-size: 8.5pt; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .04em; padding: 8px 6px; border-bottom: 1px solid var(--card-header-border); border-right: 1px solid var(--card-header-border);
+  position: sticky; top: 0; z-index: 2; text-align: center;
+}
+table.sched thead th:first-child { text-align: left; padding-left: 12px; }
+th.row-head {
+  text-align: left; padding: 6px 10px 6px 12px; background: #fcfdfe; border-right: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--card-header-border); min-width: 150px; width: 150px; cursor: pointer; vertical-align: middle;
+}
+th.row-head:hover { background: #eef3fb; }
+.rh-name { font-size: 9.5pt; font-weight: 700; color: #1e2a3a; display: flex; align-items: center; gap: 5px; }
+.rh-name i { font-size: 12px; color: #94a3b8; opacity: 0; transition: opacity .12s; }
+th.row-head:hover .rh-name i { opacity: 1; }
+.room-tag { font-size: 7.5pt; font-weight: 700; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+.rh-meta { font-size: 8pt; color: #64748b; font-weight: 500; margin-top: 2px; }
+.rh-meta.over { color: var(--btn-danger); font-weight: 700; }
+td.cell {
+  height: 70px; min-width: 116px; padding: 4px; vertical-align: top; border-right: 1px solid var(--card-header-border);
+  border-bottom: 1px solid var(--card-header-border); background: #fff; position: relative; transition: background .1s, box-shadow .1s;
+}
+td.cell.prep { background: repeating-linear-gradient(45deg, #f4f6f9, #f4f6f9 6px, #eaeef3 6px, #eaeef3 12px); }
+td.cell.prep.auto { background: repeating-linear-gradient(45deg, #fbfcfd, #fbfcfd 6px, #f2f5f8 6px, #f2f5f8 12px); }
+.prep-tag {
+  height: 100%; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  font-size: 8.5pt; font-weight: 800; color: #475569; letter-spacing: .08em;
+}
+.prep-tag small { font-size: 7.5pt; font-weight: 600; color: #64748b; letter-spacing: .02em; }
+.prep.auto .prep-tag { color: #64748b; }
+.cell-btn {
+  position: absolute; right: 4px; bottom: 4px; background: #fff; border: 1px solid var(--card-border); border-radius: 5px;
+  font-size: 7.5pt; font-weight: 700; color: #475569; padding: 2px 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;
+  font-family: Arial, sans-serif; opacity: 0; transition: opacity .12s;
+}
+td.cell:hover .cell-btn { opacity: 1; }
+.cell-btn:hover { border-color: var(--btn-primary); color: #1e429f; background: #eef3fb; }
+td.cell.drag-over { box-shadow: inset 0 0 0 2px var(--btn-primary); }
+td.cell.tgt-ok { background: #eefaf5; }
+td.cell.tgt-warn { background: #fdf6ea; }
+td.cell.tgt-no { opacity: .55; }
+tr.period-sum td, tr.period-sum th { background: var(--card-header-bg); border-bottom: none; }
+tr.period-sum th { font-size: 8.5pt; color: var(--card-header-title); text-transform: uppercase; letter-spacing: .04em; cursor: default; }
+tr.period-sum th:hover { background: var(--card-header-bg); }
+td.sum-cell { padding: 6px 8px; border-right: 1px solid var(--card-header-border); font-size: 8pt; color: #475569; text-align: center; }
+.sum-bar { height: 5px; background: #e2e8f0; border-radius: 3px; margin-top: 4px; overflow: hidden; }
+.sum-bar span { display: block; height: 100%; background: var(--btn-primary); border-radius: 3px; }
+.empty-row { padding: 30px; text-align: center; color: #64748b; font-style: italic; }
+
+/* Section chips */
+.chip {
+  border: 1px solid rgba(30,42,58,.15); border-left: 4px solid var(--cc); border-radius: 6px; padding: 4px 6px 4px 7px;
+  cursor: grab; user-select: none; line-height: 1.25; transition: box-shadow .12s, transform .12s; min-height: 60px;
+}
+.chip:hover { box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.chip:active { cursor: grabbing; }
+.chip.locked { cursor: pointer; }
+.chip.selected { box-shadow: 0 0 0 2.5px var(--btn-primary); }
+.chip.same { box-shadow: 0 0 0 1.5px rgba(50,102,173,.45); }
+.chip.dragging { opacity: .4; }
+.chip-top { display: flex; align-items: flex-start; gap: 4px; }
+.chip-name { font-weight: 700; font-size: 9pt; color: #1e2a3a; flex: 1; line-height: 1.2; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+.chip-top i { font-size: 12px; color: #475569; margin-top: 1px; }
+.chip-top i.warn { color: #b45309; }
+.chip-sis { color: #1e2a3a; font-weight: 700; }
+.chip-code { font-size: 7.5pt; font-weight: 600; color: #64748b; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em; }
+.chip-meta { font-size: 7.5pt; color: #64748b; margin-top: 1px; display: flex; gap: 4px; align-items: center; white-space: nowrap; overflow: hidden; }
+.chip-avg { margin-top: auto; align-self: flex-end; font-size: 7.5pt; font-weight: 600; color: #64748b; padding-top: 2px; }
+.chip-avg.over { color: var(--btn-danger); font-weight: 700; }
+td.cell .chip { display: flex; flex-direction: column; height: 100%; }
+.chip-meta .over { color: var(--btn-danger); font-weight: 700; }
+.tchip { background: #1e2a3a; color: #fff; border-radius: 3px; padding: 0 4px; font-size: 7pt; font-weight: 700; }
+
+/* Coverage table */
+table.cov { width: 100%; border-collapse: collapse; font-size: 9pt; }
+table.cov th {
+  text-align: left; font-size: 8pt; text-transform: uppercase; letter-spacing: .04em; color: var(--card-header-title);
+  padding: 7px 10px; border-bottom: 1px solid var(--card-header-border); background: var(--card-header-bg);
+}
+table.cov td { padding: 6px 10px; border-bottom: 1px solid #eef2f6; color: #334155; vertical-align: middle; }
+table.cov tr:last-child td { border-bottom: none; }
+table.cov td.num, table.cov th.num { text-align: center; }
+.tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 7.5pt; font-weight: 700; background: #f1f5f9; color: #475569; margin: 1px 2px 1px 0; border: 1px solid #e2e8f0; }
+.tag.dup { background: #fdf3e7; color: #7a5200; border-color: #f3d29b; }
+.bad-text { color: var(--btn-danger); font-weight: 700; }
+.amber-text { color: #9c6b00; font-weight: 700; }
+.ok-text { color: #006d50; font-weight: 700; }
+
+/* Inspector */
+.insp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.insp-head .swatch { width: 18px; height: 18px; }
+.insp-title { font-weight: 700; font-size: 10.5pt; }
+.insp-sub { font-size: 8.5pt; color: #64748b; }
+
+/* Scenario tabs */
+.scn-wrap { position: sticky; top: 0; z-index: 5; background: var(--app-panel-bg); padding-bottom: 8px; margin-bottom: 4px; }
+.scn-bar { display: flex; align-items: flex-end; gap: 4px; border-bottom: 1.5px solid var(--card-border); }
+.scn-tabs { display: flex; gap: 3px; overflow-x: auto; flex: 1; min-width: 0; scrollbar-width: thin; }
+.scn-tab {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border: 1.5px solid var(--card-border); border-bottom: none;
+  border-radius: 7px 7px 0 0; background: #f1f5f9; color: #475569; font-size: 8.5pt; font-weight: 700; font-family: Arial, sans-serif;
+  cursor: pointer; white-space: nowrap; max-width: 150px; margin-bottom: -1.5px; transition: background .12s, color .12s; flex-shrink: 0;
+}
+.scn-tab span { overflow: hidden; text-overflow: ellipsis; }
+.scn-tab i { font-size: 13px; flex-shrink: 0; }
+.scn-tab:hover { background: #eef3fb; color: #1e429f; }
+.scn-tab.active { background: #fff; color: #1e2a3a; border-color: var(--card-border); box-shadow: inset 0 3px 0 var(--btn-primary); padding-bottom: 7.5px; }
+.scn-tab.main i { color: #b45309; }
+.scn-tab.whatif i { color: var(--btn-primary); }
+.scn-add {
+  flex-shrink: 0; width: 28px; height: 28px; margin-bottom: 3px; border-radius: 6px; border: 1.5px dashed var(--card-border); background: #fff;
+  color: var(--btn-primary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700;
+}
+.scn-add:hover { border-color: var(--btn-primary); background: #eef3fb; }
+.scn-actions { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 7px 2px 0; font-size: 8pt; color: #64748b; }
+.scn-actions .lbl { font-weight: 700; color: #475569; margin-right: auto; }
+.link-btn { background: none; border: none; color: var(--btn-primary); font-size: 8pt; font-weight: 700; cursor: pointer; padding: 0; font-family: Arial, sans-serif; display: inline-flex; align-items: center; gap: 3px; }
+.link-btn:hover { text-decoration: underline; }
+.link-btn.danger { color: var(--btn-danger); }
+.scn-banner {
+  background: #e8f0fe; border: 1px solid #c2dbfe; border-radius: 8px; padding: 9px 12px; font-size: 9pt; color: #1e429f;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex-shrink: 0;
+}
+.scn-banner .grow { flex: 1; min-width: 200px; line-height: 1.4; }
+.scn-banner .toggle-row { margin: 0; }
+.scn-banner .toggle-row label { font-size: 9pt; color: #1e429f; font-weight: 600; }
+td.cell.changed { box-shadow: inset 0 0 0 2.5px #E69F00; }
+td.cell.changed::after { content: 'Changed'; position: absolute; top: 2px; right: 4px; font-size: 6.5pt; font-weight: 800; color: #9c6b00; letter-spacing: .04em; text-transform: uppercase; pointer-events: none; }
+td.cell.changed .chip-top { padding-right: 38px; }
+.legend-changed { display: inline-block; width: 12px; height: 12px; border: 2.5px solid #E69F00; border-radius: 3px; vertical-align: -2px; }
+
+/* Enrollment table */
+.et-wrap { border: 1px solid var(--card-border); border-radius: 6px; overflow: auto; max-height: 55vh; }
+table.et { width: 100%; border-collapse: collapse; font-size: 9pt; }
+table.et th { position: sticky; top: 0; z-index: 1; background: var(--card-header-bg); text-align: left; font-size: 8pt; text-transform: uppercase; letter-spacing: .04em; color: var(--card-header-title); padding: 6px 6px; border-bottom: 1px solid var(--card-header-border); }
+table.et td { padding: 3px 4px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
+table.et input[type=text], table.et input[type=number] { padding: 4px 6px; font-size: 9.5pt; border-width: 1px; border-radius: 4px; }
+table.et input:focus:not(:disabled) { border-width: 1px !important; }
+table.et .swatch { display: inline-block; vertical-align: middle; }
+table.et td.calc { font-size: 9pt; color: #475569; text-align: center; }
+table.et td.calc.bad { color: var(--btn-danger); font-weight: 700; }
+table.et tr.new-row td:first-child .swatch { outline: 2px dashed #94a3b8; outline-offset: 1px; }
+table.et input.dup { border-color: var(--btn-danger) !important; background: #fdecee; }
+table.et td.muted { color: #64748b; }
+table.et tfoot td { background: var(--card-header-bg); font-weight: 700; color: #334155; padding: 7px 6px; border-top: 1px solid var(--card-header-border); position: sticky; bottom: 0; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0;
+  background: #1e2a3a; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 10pt;
+  box-shadow: 0 6px 20px rgba(0,0,0,.2); transition: all .25s; pointer-events: none; z-index: 80; max-width: 90vw; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Modal */
+.modal-back { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px; }
+.modal-back.show { display: flex; }
+.modal { background: #fff; border-radius: 10px; max-width: 460px; width: 100%; box-shadow: 0 12px 40px rgba(0,0,0,.25); overflow: hidden; display: flex; flex-direction: column; max-height: 92vh; }
+.modal-h { background: var(--card-header-bg); border-bottom: 1px solid var(--card-header-border); padding: 10px 14px; font-weight: 700; font-size: 10.5pt; display: flex; gap: 6px; align-items: center; }
+.modal-h i { color: var(--card-header-icon); }
+.modal-tabs { display: flex; gap: 2px; padding: 8px 14px 0; background: var(--card-header-bg); border-bottom: 1px solid var(--card-header-border); }
+.modal-tab { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; font-size: 9pt; font-weight: 700; font-family: Arial, sans-serif; color: #64748b; background: transparent; border: 1px solid transparent; border-bottom: none; border-radius: 6px 6px 0 0; cursor: pointer; margin-bottom: -1px; }
+.modal-tab:hover { color: #1e2a3a; }
+.modal-tab.active { background: #fff; color: var(--btn-primary); border-color: var(--card-header-border); }
+.modal-tab .pill { padding: 0 7px; font-size: 8pt; }
+.sec-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.sec-stat { border: 1px solid var(--card-border); border-radius: 8px; padding: 8px 10px; background: #f8fafc; }
+.sec-stat .k { font-size: 7.5pt; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+.sec-stat .v { font-size: 16pt; font-weight: 800; color: #1e2a3a; font-family: Georgia, serif; line-height: 1.2; }
+.sec-stat .s { font-size: 8pt; color: #64748b; }
+.sec-stat.bad { border-color: #f5c2c9; background: #fdf6f7; }
+.sec-stat.bad .v { color: var(--btn-danger); }
+.sec-stat.warn { border-color: #f3d29b; background: #fdf8ef; }
+table.et tr.sec-new td:first-child { color: #006d50; font-weight: 800; }
+.modal-b { padding: 14px; font-size: 10pt; line-height: 1.45; color: #334155; overflow-y: auto; }
+.modal-f { padding: 10px 14px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--card-header-border); }
+.check-list {
+  border: 1px solid var(--card-border); border-radius: 6px; padding: 8px 10px; max-height: 170px; overflow-y: auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; background: #f8fafc;
+}
+.check-list .toggle-row { margin-bottom: 3px; }
+.check-list .toggle-row label { font-size: 9pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radio-card {
+  display: flex; gap: 8px; align-items: flex-start; border: 1.5px solid var(--card-border); border-radius: 6px;
+  padding: 8px 10px; margin-bottom: 6px; cursor: pointer;
+}
+.radio-card:has(input:checked) { border-color: var(--btn-primary); background: #eef3fb; }
+.radio-card b { font-size: 9.5pt; display: block; }
+.radio-card span { font-size: 8.5pt; color: #64748b; }
+.radio-card input { margin-top: 2px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { display: inline-block; animation: spin 0.9s linear infinite; }
+
+.save-status { font-size: 8pt; color: #64748b; display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+
+@media (max-width: 860px) {
+  body { height: auto; overflow: auto; }
+  #app, .content { overflow: visible; }
+  .split-layout { grid-template-columns: minmax(0, 1fr); height: auto; overflow: visible; }
+  .split-left, .split-right { height: auto; overflow: visible; }
+}
+
+/* Print: grid + coverage only */
+
+/* Print: compact one-page grid (fewer than 18 teachers) — body.print-fit is set only while printing */
+body.print-fit #gridCard .no-print, body.print-fit #gridCard .cell-btn, body.print-fit #gridCard .rh-focus, body.print-fit #gridCard .field-hint, body.print-fit #focusBar { display: none !important; }
+body.print-fit #gridCard { overflow: visible; }
+body.print-fit #gridCard .opt-group-header { padding: 4px 10px; }
+body.print-fit #gridCard table.sched thead th { padding: 4px 4px; font-size: 7.5pt; position: static; }
+body.print-fit #gridCard td.cell { height: auto; min-width: 0; padding: 2px; }
+body.print-fit #gridCard th.row-head { padding: 2px 6px; min-width: 120px; width: 120px; }
+body.print-fit #gridCard .rh-name { font-size: 8pt; gap: 4px; white-space: nowrap; }
+body.print-fit #gridCard .rh-name i { display: none; }
+body.print-fit #gridCard .room-tag { font-size: 6.5pt; padding: 0 3px; }
+body.print-fit #gridCard .rh-meta { font-size: 6.5pt; margin-top: 0; }
+body.print-fit #gridCard .chip { min-height: 0; padding: 2px 4px 2px 6px; border-radius: 4px; box-shadow: none; position: relative; line-height: 1.15; }
+body.print-fit #gridCard .chip-name { font-size: 7.5pt; line-height: 1.15; -webkit-line-clamp: 1; }
+body.print-fit #gridCard .chip-top i { font-size: 9px; }
+body.print-fit #gridCard .chip-code { font-size: 6.5pt; margin-top: 0; padding-right: 36px; }
+body.print-fit #gridCard .chip-avg { position: absolute; right: 4px; bottom: 2px; font-size: 6.5pt; padding: 0; margin: 0; }
+body.print-fit #gridCard .prep-tag { min-height: 0; flex-direction: row; gap: 4px; font-size: 7pt; padding: 6px 0; }
+body.print-fit #gridCard .prep-tag i { font-size: 10px !important; }
+body.print-fit #gridCard .prep-tag small { font-size: 6.5pt; }
+body.print-fit #gridCard td.cell.changed::after { font-size: 5.5pt; top: 1px; }
+body.print-fit #gridCard tr.period-sum th, body.print-fit #gridCard td.sum-cell { padding: 2px 4px; font-size: 6.5pt; line-height: 1.2; }
+body.print-fit #gridCard .sum-bar { margin-top: 2px; }
+body.print-fit #gridCard tr.removed-row .rh-name, body.print-fit #gridCard tr.removed-row .rh-meta { display: inline-flex; }
+body.print-fit #gridCard tr.removed-row br { display: none; }
+@media print {
+  body.print-fit #gridCard { zoom: var(--grid-zoom, 1); break-inside: avoid; }
+}
+.pw, .pw-head, .pw-body, .pw-row, .pw-cell { display: contents; }
+@media print {
+  @page { size: landscape; margin: 0.4in; }
+  .pw { display: table !important; width: 100%; border-collapse: collapse; }
+  .pw-head { display: table-header-group !important; }
+  .pw-body { display: table-row-group !important; }
+  .pw-row { display: table-row !important; }
+  .pw-cell { display: table-cell !important; padding: 0; vertical-align: top; }
+  .pw-head .stage-header { margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--card-header-border); }
+  body { height: auto; overflow: visible; background: #fff; }
+  #app, .content, .split-layout { overflow: visible; height: auto; display: block; padding: 0; }
+  #app-header, .split-left, #trayCard, .scn-banner, .stat-pills, .cell-btn, .toast, .modal-back, .no-print { display: none !important; }
+  .split-right { border: none; padding: 0; overflow: visible; height: auto; background: #fff; }
+  .chip { box-shadow: none !important; min-height: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  td.cell { height: auto; min-width: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .stage-card { break-inside: auto; margin-bottom: 14px; overflow: visible !important; border-radius: 0; }
+  .grid-scroll { overflow: visible !important; }
+  #stage-panel { display: block !important; overflow: visible !important; height: auto !important; }
+  .opt-group-header { break-after: avoid; }
+  table thead { display: table-header-group; }
+  table tr { break-inside: avoid; }
+  #changesCard, #coverageCard { break-before: page; }
+  td.cell.tgt-ok, td.cell.tgt-warn { background: #fff; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP HEADER -->
+  <header id="app-header">
+    <div class="header-left">
+      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e2a3a'/%3E%3Crect x='5' y='6' width='22' height='4' rx='1' fill='%23ffffff'/%3E%3Crect x='5' y='12' width='6' height='6' rx='1' fill='%230072B2'/%3E%3Crect x='13' y='12' width='6' height='6' rx='1' fill='%23009E73'/%3E%3Crect x='21' y='12' width='6' height='6' rx='1' fill='%23E69F00'/%3E%3Crect x='5' y='20' width='6' height='6' rx='1' fill='%23D55E00'/%3E%3Crect x='13' y='20' width='6' height='6' rx='1' fill='%2394a3b8'/%3E%3Crect x='21' y='20' width='6' height='6' rx='1' fill='%23CC79A7'/%3E%3C/svg%3E" alt="App Icon" class="header-icon">
+      <div class="header-titles">
+        <div id="app-title">A Humble Master Schedule</div>
+        <div id="app-subtitle">Department Master Schedule Builder &mdash; Built by Steven Humble</div>
+      </div>
+    </div>
+    <div class="toolbar-right">
+      <button class="top-btn primary" onclick="saveFile()" title="Save the whole workspace (Main + what-ifs) to a file"><i class="ti ti-download"></i> Save</button>
+      <button class="top-btn" onclick="document.getElementById('fileInput').click()" title="Load a saved schedule file"><i class="ti ti-folder-open"></i> Load</button>
+      <button class="top-btn" onclick="actionNewBlank()" title="Start a new blank schedule"><i class="ti ti-file-plus"></i> New</button>
+      <button class="top-btn" onclick="window.print()" title="Print the schedule"><i class="ti ti-printer"></i> Print</button>
+      <div class="toolbar-ver">V 1.0.0 &mdash; 2026-12-14</div>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="split-layout">
+
+      <!-- LEFT PANEL -->
+      <aside class="split-left" id="controls-panel">
+        <!-- Scenario tabs -->
+        <div class="scn-wrap">
+          <div class="scn-bar">
+            <div class="scn-tabs" id="scnTabs" role="tablist"></div>
+            <button class="scn-add" onclick="newWhatIf('main')" title="New what-if (copy of the Main Schedule)"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+          <div class="scn-actions" id="scnActions"></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end"><button class="collapse-all" id="btnCollapseAll" onclick="toggleAllCards()"><i class="ti ti-fold"></i> <span>Collapse all</span></button></div>
+
+        <!-- Actions -->
+        <div class="opt-group">
+          <div class="opt-group-header">
+            <div class="opt-group-header-left"><i class="ti ti-tools"></i><span class="opt-group-title">Schedule Actions</span></div>
+          </div>
+          <div class="opt-group-body">
+            <div class="action-grid">
+              <button class="act-btn" onclick="openCourseModal(null)"><i class="ti ti-book"></i> Add Course</button>
+              <button class="act-btn" onclick="openTeacherModal(null)"><i class="ti ti-user-plus"></i> Add Teacher</button>
+              <button class="act-btn feature" onclick="openOptimizeModal()"><i class="ti ti-wand"></i> Optimize Schedule</button>
+              <button class="act-btn" id="btnUndo" onclick="actionUndo()" disabled><i class="ti ti-arrow-back-up"></i> Undo</button>
+              <button class="act-btn" onclick="actionUnassignAll()"><i class="ti ti-arrows-shuffle"></i> Unassign Unlocked</button>
+              <button class="act-btn" onclick="actionRecalcSections()"><i class="ti ti-calculator"></i> Recalc Sections</button>
+              <button class="act-btn" onclick="openEnrollTable()"><i class="ti ti-table"></i> Enrollment Table</button>
+              <button class="act-btn" onclick="openSisTable()"><i class="ti ti-hash"></i> SIS Numbers</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Inspector -->
+        <div class="opt-group">
+          <div class="opt-group-header">
+            <div class="opt-group-header-left"><i class="ti ti-adjustments"></i><span class="opt-group-title">Section Properties</span></div>
+          </div>
+          <div class="opt-group-body" id="inspector"></div>
+        </div>
+
+        <!-- Setup -->
+        <div class="opt-group">
+          <div class="opt-group-header">
+            <div class="opt-group-header-left"><i class="ti ti-settings"></i><span class="opt-group-title">Schedule Setup</span></div>
+          </div>
+          <div class="opt-group-body">
+            <div class="field-row">
+              <label for="setDept">Department</label>
+              <input type="text" id="setDept" placeholder="e.g., Science" onfocus="saveState()" oninput="updateSetup()">
+            </div>
+            <div class="field-row">
+              <label for="setYear">School Year</label>
+              <input type="text" id="setYear" placeholder="e.g., 2027–2028" onfocus="saveState()" oninput="updateSetup()">
+            </div>
+            <div class="grid-2">
+              <div class="field-row">
+                <label for="setPeriods">Number of Periods</label>
+                <input type="number" id="setPeriods" min="1" max="12" step="1" onchange="updatePeriods()">
+              </div>
+              <div class="field-row">
+                <label for="setCap">Default Target Class Size</label>
+                <input type="number" id="setCap" min="1" max="200" step="1" onfocus="saveState()" onchange="updateSetup()">
+              </div>
+            </div>
+            <div class="field-row" style="margin-bottom:0">
+              <label for="setLabels">Period Labels (Optional)</label>
+              <input type="text" id="setLabels" placeholder="e.g., 0, 1, 2, 3, 4, 5, 6" onfocus="saveState()" oninput="updateSetup()">
+              <div class="field-hint">Comma-separated. Leave blank for Period 1, Period 2, …</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Courses -->
+        <div class="opt-group">
+          <div class="opt-group-header">
+            <div class="opt-group-header-left"><i class="ti ti-books"></i><span class="opt-group-title">Courses</span></div>
+            <button class="hdr-btn" onclick="openCourseModal(null)"><i class="ti ti-plus"></i> Add</button>
+          </div>
+          <div class="opt-group-body">
+            <button class="btn btn-secondary" style="width:100%;margin-bottom:10px" onclick="openEnrollTable()"><i class="ti ti-table"></i> Edit Enrollment Table</button>
+            <div class="sort-row" id="courseSortRow">
+              <span class="field-hint">Drag <svg class="svg-ico inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg> to reorder</span>
+              <span class="sort-btns">Sort:
+                <button class="btn btn-secondary btn-xs" onclick="sortCourses('name')"><i class="ti ti-sort-a-z"></i> Name</button>
+                <button class="btn btn-secondary btn-xs" onclick="sortCourses('code')"><i class="ti ti-sort-a-z"></i> Code</button>
+                <button class="btn btn-secondary btn-xs" onclick="sortCourses('enrollment')" title="Total enrollment, largest first"><i class="ti ti-users-group"></i> Enrollment</button>
+                <button class="btn btn-secondary btn-xs" onclick="sortCourses('avg')" title="Average students per section, largest first"><i class="ti ti-chart-bar"></i> Avg Size</button>
+              </span>
+            </div>
+            <div class="item-list" id="courseList"></div>
+          </div>
+        </div>
+
+        <!-- Teachers -->
+        <div class="opt-group">
+          <div class="opt-group-header">
+            <div class="opt-group-header-left"><i class="ti ti-users"></i><span class="opt-group-title">Teachers</span></div>
+            <button class="hdr-btn" onclick="openTeacherModal(null)"><i class="ti ti-plus"></i> Add</button>
+          </div>
+          <div class="opt-group-body">
+            <div class="sort-row" id="teacherSortRow">
+              <span class="field-hint">Drag <svg class="svg-ico inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg> to reorder</span>
+              <span class="sort-btns">Sort:
+                <button class="btn btn-secondary btn-xs" onclick="sortTeachers('name')"><i class="ti ti-sort-a-z"></i> Name</button>
+                <button class="btn btn-secondary btn-xs" onclick="sortTeachers('last')"><i class="ti ti-sort-a-z"></i> Last Name</button>
+                <button class="btn btn-secondary btn-xs" onclick="sortTeachers('room')"><i class="ti ti-door"></i> Room</button>
+              </span>
+            </div>
+            <div class="item-list" id="teacherList"></div>
+          </div>
+        </div>
+
+        <!-- File -->
+        <div class="opt-group">
+          <div class="opt-group-header">
+            <div class="opt-group-header-left"><i class="ti ti-device-floppy"></i><span class="opt-group-title">File &amp; Storage</span></div>
+          </div>
+          <div class="opt-group-body">
+            <div class="btn-grid">
+              <button class="btn btn-secondary" onclick="actionLoadSample()"><i class="ti ti-flask"></i> Load Sample</button>
+              <button class="btn btn-secondary" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i> Export CSV</button>
+            </div>
+            <div class="field-hint" style="margin-top:8px">Save, Load, New and Print are at the top right.</div>
+            <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+            <div class="save-status"><i class="ti ti-cloud-check"></i> <span id="saveStatus">Changes save automatically in this browser.</span></div>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- RIGHT PANEL -->
+      <section class="split-right" id="stage-panel">
+       <table class="pw"><thead class="pw-head"><tr class="pw-row"><td class="pw-cell">
+        <div class="stage-header">
+          <div>
+            <div id="stageTitle">Master Schedule</div>
+            <div id="stageSub"></div>
+          </div>
+          <div class="stat-pills" id="statPills"></div>
+        </div>
+       </td></tr></thead><tbody class="pw-body"><tr class="pw-row"><td class="pw-cell">
+
+        <!-- What-if banner -->
+        <div class="scn-banner" id="scnBanner" style="display:none"></div>
+
+        <!-- Unassigned tray -->
+        <div class="stage-card" id="trayCard">
+          <div class="opt-group-header">
+            <div class="opt-group-header-left"><i class="ti ti-inbox"></i><span class="opt-group-title">Unassigned Sections</span><span class="pill" id="trayCount" style="margin-left:4px;padding:1px 8px">0</span></div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="toggle-row" id="trayAllWrap" style="display:none;margin:0"><input type="checkbox" id="trayAll" onchange="setFocusQuals(!this.checked)"><label for="trayAll" id="trayAllLbl">Show all sections</label></div>
+              <select id="trayFilter" class="tray-filter" onchange="render()"><option value="">All courses</option></select>
+            </div>
+          </div>
+          <div id="tray"></div>
+        </div>
+
+        <!-- Collapsed sections (what-ifs only) -->
+        <div class="stage-card no-print" id="collapsedCard" style="display:none">
+          <div class="opt-group-header">
+            <div class="opt-group-header-left"><i class="ti ti-fold"></i><span class="opt-group-title">Collapsed Sections</span><span class="pill" id="collapsedCount" style="margin-left:4px;padding:1px 8px">0</span></div>
+            <span class="field-hint">Sections on the Main Schedule that were collapsed in this what-if</span>
+          </div>
+          <div id="collapsedList"></div>
+        </div>
+
+        <!-- Grid -->
+        <div class="stage-card" id="gridCard">
+          <div class="opt-group-header">
+            <div class="opt-group-header-left"><i class="ti ti-table"></i><span class="opt-group-title">Schedule Grid</span></div>
+            <span class="field-hint no-print">Drag sections between cells &middot; hover an open cell to lock a prep</span>
+          </div>
+          <div class="focus-bar" id="focusBar" style="display:none"></div>
+          <div class="grid-scroll" id="gridWrap"></div>
+        </div>
+
+        <!-- Changes from Main (what-ifs only) -->
+        <div class="stage-card" id="changesCard" style="display:none">
+          <div class="opt-group-header">
+            <div class="opt-group-header-left"><i class="ti ti-git-branch"></i><span class="opt-group-title">Changes from Main</span><span class="pill" id="changesCount" style="margin-left:4px;padding:1px 8px">0</span></div>
+            <div class="chg-filters no-print" id="chgFilters"></div>
+          </div>
+          <div class="grid-scroll" id="changesWrap"></div>
+        </div>
+
+        <!-- Coverage -->
+        <div class="stage-card" id="coverageCard">
+          <div class="opt-group-header">
+            <div class="opt-group-header-left"><i class="ti ti-chart-bar"></i><span class="opt-group-title">Course Coverage &amp; Enrollment</span></div>
+          </div>
+          <div class="grid-scroll" id="coverageWrap"></div>
+        </div>
+       </td></tr></tbody></table>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Course Modal -->
+<div class="modal-back" id="courseModal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-h"><i class="ti ti-book"></i> <span id="cmTitle">Course</span></div>
+    <div class="modal-tabs" role="tablist">
+      <button class="modal-tab active" id="cmTabDetails" role="tab" onclick="cmShowTab('details')"><i class="ti ti-book"></i> Details</button>
+      <button class="modal-tab" id="cmTabSections" role="tab" onclick="cmShowTab('sections')"><i class="ti ti-hash"></i> Sections <span class="pill" id="cmSecCount">0</span></button>
+    </div>
+    <div class="modal-b" id="cmPaneSections" style="display:none">
+      <div class="sec-stats" id="cmStats"></div>
+      <div class="et-wrap" style="max-height:44vh">
+        <table class="et">
+          <thead><tr><th style="width:30px">#</th><th style="width:150px">Section</th><th>SIS Section #</th><th>Teacher</th><th style="width:80px">Period</th><th style="width:34px"></th></tr></thead>
+          <tbody id="cmSecBody"></tbody>
+        </table>
+      </div>
+      <div class="btn-row" style="justify-content:space-between">
+        <button class="btn btn-secondary" onclick="cmAddSection()"><i class="ti ti-plus"></i> Add Section</button>
+        <button class="btn btn-secondary" id="cmMatchBtn" onclick="cmMatchRecommended()"></button>
+      </div>
+      <div class="field-hint">The SIS section # goes after the course code (for example, <b id="cmEx">BIO-03</b>). Sections without one show their order number instead.</div>
+    </div>
+    <div class="modal-b" id="cmPaneDetails">
+      <div class="grid-2" style="grid-template-columns: 2fr 1fr;">
+        <div class="field-row"><label for="cmName">Course Name</label><input type="text" id="cmName" placeholder="e.g., Biology"></div>
+        <div class="field-row"><label for="cmCode">Short Code</label><input type="text" id="cmCode" placeholder="e.g., BIO" maxlength="10"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field-row"><label for="cmEnroll">Enrollment</label><input type="number" id="cmEnroll" min="0" step="1" oninput="cmAutoCalc()"></div>
+        <div class="field-row"><label for="cmCap">Target Class Size</label><input type="number" id="cmCap" min="1" step="1" oninput="cmAutoCalc()"></div>
+      </div>
+      <div class="field-hint" id="cmAvg" style="margin:-4px 0 10px"></div>
+      <div class="field-row"><label for="cmColor">Color</label><input type="color" id="cmColor"></div>
+      <div class="field-row" style="margin-bottom:0">
+        <label>Teachers Who Can Teach This Course</label>
+        <div class="check-list" id="cmTeachers"></div>
+        <div class="field-hint">The optimizer only places this course with the checked teachers. A teacher with no courses checked can teach anything.</div>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-secondary" onclick="closeModal('courseModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCourseModal()"><i class="ti ti-check"></i> Save Course</button>
+    </div>
+  </div>
+</div>
+
+<!-- Teacher Modal -->
+<div class="modal-back" id="teacherModal">
+  <div class="modal">
+    <div class="modal-h"><i class="ti ti-user"></i> <span id="tmTitle">Teacher</span></div>
+    <div class="modal-b">
+      <div class="grid-2" style="grid-template-columns: 2fr 1fr;">
+        <div class="field-row"><label for="tmName">Teacher Name</label><input type="text" id="tmName" placeholder="e.g., Ms. Rivera"></div>
+        <div class="field-row"><label for="tmRoom">Room</label><input type="text" id="tmRoom" placeholder="e.g., 204" maxlength="16"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field-row"><label for="tmMax">Max Sections</label><input type="number" id="tmMax" min="0" max="12" step="1"></div>
+        <div class="field-row"><label for="tmPrep">Locked Prep Period</label><select id="tmPrep"></select></div>
+      </div>
+      <div class="field-hint" style="margin:-4px 0 10px">You can lock additional preps by hovering any open cell in the grid.</div>
+      <div class="field-row" style="margin-bottom:0">
+        <label>Courses This Teacher Can Teach</label>
+        <div class="check-list" id="tmCourses"></div>
+        <div class="field-hint">Leave all unchecked to let the optimizer assign any course.</div>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-secondary" id="tmWhatIfBtn" style="margin-right:auto;display:none"></button>
+      <button class="btn btn-secondary" onclick="closeModal('teacherModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTeacherModal()"><i class="ti ti-check"></i> Save Teacher</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIS Numbers Modal -->
+<div class="modal-back" id="sisModal">
+  <div class="modal" style="max-width:760px">
+    <div class="modal-h"><i class="ti ti-hash"></i> SIS Section Numbers</div>
+    <div class="modal-b">
+      <div class="action-banner" style="margin-bottom:10px"><i class="ti ti-clipboard" style="vertical-align:-1px"></i> Type each section's number from your SIS. Press <b>Enter</b> to move down. To fill many at once, copy a column of numbers from a spreadsheet and paste it into the first box: they fill down in order.</div>
+      <div class="grid-2" style="margin-bottom:8px;align-items:end">
+        <div class="field-row" style="margin:0"><label for="sisFilter">Show</label><select id="sisFilter" onchange="sisRender()"></select></div>
+        <div class="toggle-row" style="margin:0 0 6px"><input type="checkbox" id="sisBlankOnly" onchange="sisRender()"><label for="sisBlankOnly">Only sections without a number</label></div>
+      </div>
+      <div class="et-wrap">
+        <table class="et" id="sisTable">
+          <thead><tr><th style="width:16px"></th><th>Course</th><th style="width:90px">Section</th><th>Teacher</th><th style="width:90px">Period</th><th style="width:150px">SIS Section #</th></tr></thead>
+          <tbody id="sisBody"></tbody>
+        </table>
+      </div>
+      <div class="btn-row" style="justify-content:space-between">
+        <button class="btn btn-secondary" onclick="sisClearShown()"><i class="ti ti-x"></i> Clear Shown</button>
+        <span class="field-hint" id="sisNote"></span>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-secondary" onclick="closeModal('sisModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSisTable()"><i class="ti ti-check"></i> Apply Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Enrollment Table Modal -->
+<div class="modal-back" id="enrollModal">
+  <div class="modal" style="max-width:820px">
+    <div class="modal-h"><i class="ti ti-table"></i> Enrollment Table</div>
+    <div class="modal-b">
+      <div class="action-banner" style="margin-bottom:10px"><i class="ti ti-clipboard" style="vertical-align:-1px"></i> Type in the cells, or copy rows from a spreadsheet (Course, Code, Enrollment, Target Size) and paste into any cell. Press <b>Enter</b> to move down a row.</div>
+      <div class="et-wrap">
+        <table class="et" id="etTable">
+          <thead><tr><th style="width:16px"></th><th>Course Name</th><th style="width:90px">Code</th><th style="width:96px">Enrollment</th><th style="width:86px">Target Size</th><th style="width:58px" title="Calculate sections from enrollment">Auto</th><th style="width:80px">Sections</th><th style="width:70px">Avg</th><th style="width:34px"></th></tr></thead>
+          <tbody id="etBody"></tbody>
+          <tfoot id="etFoot"></tfoot>
+        </table>
+      </div>
+      <div class="btn-row" style="justify-content:space-between">
+        <button class="btn btn-secondary" onclick="etAddRow()"><i class="ti ti-row-insert-bottom"></i> Add Row</button>
+        <span class="field-hint" id="etNote"></span>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-secondary" onclick="closeModal('enrollModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEnrollTable()"><i class="ti ti-check"></i> Apply Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Optimize Modal -->
+<div class="modal-back" id="optModal">
+  <div class="modal">
+    <div class="modal-h"><i class="ti ti-wand"></i> Optimize Schedule</div>
+    <div class="modal-b">
+      <label class="radio-card"><input type="radio" name="optMode" value="fill" checked><div><b>Fill open slots only</b><span>Keep every placed section where it is. Place unassigned sections into the remaining open space.</span></div></label>
+      <label class="radio-card"><input type="radio" name="optMode" value="rebuild"><div><b>Rebuild unlocked sections</b><span>Re-place every section that isn't locked. Locked sections and locked preps stay put.</span></div></label>
+      <div style="margin-top:12px">
+        <div class="toggle-row"><input type="checkbox" id="optQuals" checked><label for="optQuals">Only use teachers' assigned courses</label></div>
+        <div class="toggle-row"><input type="checkbox" id="optSpread" checked><label for="optSpread">Spread each course across different periods</label></div>
+        <div class="toggle-row"><input type="checkbox" id="optBalance" checked><label for="optBalance">Balance student seats across periods</label></div>
+        <div class="toggle-row"><input type="checkbox" id="optPreps" checked><label for="optPreps">Keep each teacher to fewer different courses</label></div>
+        <div class="toggle-row"><input type="checkbox" id="optAutoPrep" checked><label for="optAutoPrep">Give a prep period to teachers without a locked prep</label></div>
+      </div>
+      <div class="action-banner" style="margin-top:10px"><i class="ti ti-info-circle" style="vertical-align:-1px"></i> The optimizer tries hundreds of arrangements and keeps the best. Press <b>Undo</b> to go back.</div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-secondary" onclick="closeModal('optModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="runOptimizeFromModal()"><i class="ti ti-wand"></i> Optimize</button>
+    </div>
+  </div>
+</div>
+
+<!-- Prompt Modal -->
+<div class="modal-back" id="promptModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-h"><i class="ti ti-git-branch"></i> <span id="prTitle">Name</span></div>
+    <div class="modal-b">
+      <div class="field-row" style="margin-bottom:0"><label for="prInput" id="prLabel">Name</label><input type="text" id="prInput" maxlength="40"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-secondary" id="prCancel">Cancel</button>
+      <button class="btn btn-primary" id="prOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-back" id="confirmModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-h"><i class="ti ti-alert-circle"></i> <span id="cfTitle">Are you sure?</span></div>
+    <div class="modal-b" id="cfText"></div>
+    <div class="modal-f">
+      <button class="btn btn-secondary" id="cfCancel">Cancel</button>
+      <button class="btn btn-danger" id="cfOk">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- Busy -->
+<div class="modal-back" id="busy">
+  <div class="modal" style="max-width:300px">
+    <div class="modal-b" style="display:flex;align-items:center;gap:10px"><i class="ti ti-loader-2 spin" style="font-size:20px;color:#3266ad"></i> <span>Optimizing schedule…</span></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+// ════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════
+const LS_KEY = 'humbleMasterSchedule_v1';
+const PALETTE = ['#0072B2', '#009E73', '#D55E00', '#CC79A7', '#E69F00', '#56B4E9', '#7a5195', '#8c6d31', '#2f4b7c', '#c2185b', '#00897b', '#5d4037'];
+
+let S = null;
+let W = null;              // workspace: { scenarios: [{ id, name, main, state }], activeId, highlight }
+const histories = {};      // per-scenario undo stacks
+let historyStack = [];
+let selectedSec = null;
+let dragId = null;
+let editingCourseId = null;
+let editingTeacherId = null;
+
+function blankState() {
+  return { app: 'humble-master-schedule', version: 1, dept: '', year: '', periods: 6, periodLabels: '', defaultCap: 30,
+           courses: [], teachers: [], sections: [], nextId: 1 };
+}
+function uid() { return S.nextId++; }
+function courseById(id) { return S.courses.find(c => c.id === id); }
+function teacherById(id) { return S.teachers.find(t => t.id === id); }
+function secLabel(s, D, sisOverride) {
+  const c = courseById(s.courseId);
+  const sis = sisOverride !== undefined ? String(sisOverride).trim() : (s.sis || '');
+  return `${c ? (c.code || c.name) : 'Sec'}-${sis || D.num.get(s.id)}`;
+}
+function inWhatIf() { return !!(typeof W !== 'undefined' && W && !activeScn().main); }
+function recommendedSections(enroll, target) { return enroll > 0 ? Math.max(1, Math.round(enroll / Math.max(1, target))) : 0; }
+function activeTeachers() { return S.teachers.filter(t => !t.removed); }
+function secById(id) { return S.sections.find(s => s.id === id); }
+function isPlaced(s) { return s.teacherId != null && s.period != null; }
+
+// ════════════════════════════════════════════════
+//  BUILT-IN ICONS (no internet needed)
+// ════════════════════════════════════════════════
+const ICONS = {"hash": "<path d=\"M5 9h14M5 15h14M11 4 7 20M17 4l-4 16\"/>", "user-x": "<circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M17 9l4 4M21 9l-4 4\"/>", "user-check": "<circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M15 11l2 2 4-4\"/>", "search": "<circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"M21 21l-6-6\"/>", "search-off": "<circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"M21 21l-6-6M7 10h6\"/>", "adjustments": "<path d=\"M4 6h8M16 6h4M4 12h2M10 12h10M4 18h11M19 18h1\"/><circle cx=\"14\" cy=\"6\" r=\"2\"/><circle cx=\"8\" cy=\"12\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/>", "alert-circle": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8v4M12 16h.01\"/>", "alert-triangle": "<path d=\"M10.24 3.96L2.47 17.5a2 2 0 0 0 1.73 3h15.6a2 2 0 0 0 1.73-3L13.76 3.96a2 2 0 0 0-3.52 0z\"/><path d=\"M12 9v4M12 17h.01\"/>", "arrow-back-up": "<path d=\"M9 14l-4-4 4-4\"/><path d=\"M5 10h11a4 4 0 1 1 0 8h-1\"/>", "arrows-shuffle": "<path d=\"M18 4l3 3-3 3\"/><path d=\"M18 20l3-3-3-3\"/><path d=\"M3 7h3a5 5 0 0 1 5 5 5 5 0 0 0 5 5h5\"/><path d=\"M21 7h-5a5 5 0 0 0-3 1M9 16a5 5 0 0 1-3 1H3\"/>", "book": "<path d=\"M3 19a9 9 0 0 1 9 0 9 9 0 0 1 9 0\"/><path d=\"M3 6a9 9 0 0 1 9 0 9 9 0 0 1 9 0\"/><path d=\"M3 6v13M12 6v13M21 6v13\"/>", "books": "<rect x=\"4\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\"/><rect x=\"9\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\"/><path d=\"M4 8h5M9 16h5\"/><path d=\"M14.5 6.5l3.9-1 3.6 14-3.9 1z\"/>", "calculator": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2\"/><rect x=\"8\" y=\"7\" width=\"8\" height=\"3\" rx=\"1\"/><path d=\"M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01M16 17h.01\"/>", "chart-bar": "<rect x=\"3\" y=\"12\" width=\"5\" height=\"8\" rx=\"1\"/><rect x=\"9.5\" y=\"8\" width=\"5\" height=\"12\" rx=\"1\"/><rect x=\"16\" y=\"4\" width=\"5\" height=\"16\" rx=\"1\"/>", "check": "<path d=\"M5 12l5 5L20 7\"/>", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9 12l2 2 4-4\"/>", "clipboard": "<path d=\"M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2\"/><rect x=\"9\" y=\"3\" width=\"6\" height=\"4\" rx=\"2\"/>", "cloud-check": "<path d=\"M11 18H6.66C4.08 18 2 16 2 13.52s2.08-4.48 4.66-4.48c.39-1.76 1.79-3.2 3.67-3.77 1.88-.57 3.96-.2 5.44 1 1.49 1.19 2.16 3 1.77 4.77h.99c1.39 0 2.59.82 3.14 2\"/><path d=\"M15 19l2 2 4-4\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2\"/>", "device-floppy": "<path d=\"M6 4h10l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2\"/><path d=\"M14 4v4H8V4\"/><circle cx=\"12\" cy=\"14\" r=\"2\"/>", "door": "<path d=\"M14 12v.01M3 21h18M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/>", "download": "<path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 11l5 5 5-5M12 4v12\"/>", "file-plus": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z\"/><path d=\"M12 11v6M9 14h6\"/>", "file-spreadsheet": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z\"/><path d=\"M8 11h8v7H8zM8 14.5h8M11 11v7\"/>", "flask": "<path d=\"M9 3h6M10 9h4M10 3v6L5.2 19.5A1 1 0 0 0 6.1 21h11.8a1 1 0 0 0 .9-1.5L14 9V3\"/>", "fold": "<path d=\"M12 3v6l3-3M9 6l3 3M12 21v-6l3 3M9 18l3-3M4 12h1M9 12h1M14 12h1M19 12h1\"/>", "fold-down": "<path d=\"M12 11v8l3-3M9 16l3 3M4 7h1M9 7h1M14 7h1M19 7h1\"/>", "folder-open": "<path d=\"M5 19l2.76-7.35A1 1 0 0 1 8.69 11H21a1 1 0 0 1 .99 1.16l-1 5.21A2 2 0 0 1 19.03 19H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v2\"/>", "git-branch": "<circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"6\" r=\"2\"/><circle cx=\"17\" cy=\"6\" r=\"2\"/><path d=\"M7 8v8M17 8v2a4 4 0 0 1-4 4H7\"/>", "inbox": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M4 13h3l3 3h4l3-3h3\"/>", "info-circle": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8h.01M11 12h1v4h1\"/>", "keyboard": "<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><path d=\"M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M10 14h4\"/>", "layout-grid": "<rect x=\"4\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"14\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"4\" y=\"14\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"6\" height=\"6\" rx=\"1\"/>", "loader-2": "<path d=\"M12 3a9 9 0 1 0 9 9\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><circle cx=\"12\" cy=\"16\" r=\"1\"/><path d=\"M8 11V7a4 4 0 1 1 8 0v4\"/>", "lock-open": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><circle cx=\"12\" cy=\"16\" r=\"1\"/><path d=\"M8 11V7a4 4 0 0 1 8 0\"/>", "pencil": "<path d=\"M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4\"/><path d=\"M13.5 6.5l4 4\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "printer": "<path d=\"M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2\"/><path d=\"M17 9V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4\"/><rect x=\"7\" y=\"13\" width=\"10\" height=\"8\" rx=\"2\"/>", "row-insert-bottom": "<path d=\"M20 6v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1z\"/><path d=\"M12 15v4M10 17h4\"/>", "settings": "<path d=\"M10.33 4.32c.43-1.76 2.92-1.76 3.35 0a1.72 1.72 0 0 0 2.57 1.07c1.54-.94 3.31.83 2.37 2.37a1.72 1.72 0 0 0 1.07 2.57c1.76.43 1.76 2.92 0 3.35a1.72 1.72 0 0 0-1.07 2.57c.94 1.54-.83 3.31-2.37 2.37a1.72 1.72 0 0 0-2.57 1.07c-.43 1.76-2.92 1.76-3.35 0a1.72 1.72 0 0 0-2.57-1.07c-1.54.94-3.31-.83-2.37-2.37a1.72 1.72 0 0 0-1.07-2.57c-1.76-.43-1.76-2.92 0-3.35a1.72 1.72 0 0 0 1.07-2.57c-.94-1.54.83-3.31 2.37-2.37 1 .61 2.3.07 2.57-1.07z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "sort-a-z": "<path d=\"M4 16V7.5a2 2 0 1 1 4 0V16M4 12h4\"/><path d=\"M14 7h6l-6 10h6\"/>", "square-dashed": "<path d=\"M8 4H6a2 2 0 0 0-2 2v2M14 4h-4M16 4h2a2 2 0 0 1 2 2v2M20 10v4M20 16v2a2 2 0 0 1-2 2h-2M14 20h-4M8 20H6a2 2 0 0 1-2-2v-2M4 14v-4\"/>", "star": "<path d=\"M12 17.75l-6.17 3.25 1.18-6.88-5-4.87 6.9-1L12 2l3.09 6.25 6.9 1-5 4.87 1.18 6.88z\"/>", "table": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M10 4v16\"/>", "tools": "<path d=\"M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2.12 2.12 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10\"/>", "trash": "<path d=\"M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3\"/>", "user": "<circle cx=\"12\" cy=\"7\" r=\"4\"/><path d=\"M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2\"/>", "user-plus": "<circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 11h6M19 8v6\"/>", "users": "<circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85\"/>", "users-group": "<circle cx=\"12\" cy=\"8\" r=\"3\"/><circle cx=\"5\" cy=\"10\" r=\"2\"/><circle cx=\"19\" cy=\"10\" r=\"2\"/><path d=\"M7 20v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1M2 19v-1a2 2 0 0 1 2-2h1M22 19v-1a2 2 0 0 0-2-2h-1\"/>", "wand": "<path d=\"M6 21L21 6l-3-3L3 18l3 3M15 6l3 3\"/><path d=\"M9 3a2 2 0 0 0 2 2 2 2 0 0 0-2 2 2 2 0 0 0-2-2 2 2 0 0 0 2-2M19 13a2 2 0 0 0 2 2 2 2 0 0 0-2 2 2 2 0 0 0-2-2 2 2 0 0 0 2-2\"/>", "x": "<path d=\"M18 6L6 18M6 6l12 12\"/>", "grip-vertical": "<circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>", "chevron-down": "<path d=\"M6 9l6 6 6-6\"/>"};
+const ICON_ALIAS = { plus: 'plus', pencil: 'pencil', trash: 'trash', grip: 'grip-vertical', chev: 'chevron-down' };
+function svgMarkup(name, cls) {
+  const body = ICONS[name];
+  if (!body) return '';
+  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+}
+function ico(n) { return svgMarkup(ICON_ALIAS[n] || n, 'svg-ico'); }
+// Fill every <i class="ti ti-name"> with its SVG, now and whenever the page changes
+function iconName(el) { for (const c of el.classList) if (c.startsWith('ti-') && c.length > 3) return c.slice(3); return null; }
+function hydrateIcon(el) {
+  const n = iconName(el);
+  if (!n || el.dataset.icon === n) return;
+  el.dataset.icon = n;
+  el.innerHTML = svgMarkup(n, '');
+  el.setAttribute('aria-hidden', 'true');
+}
+function hydrateIcons(root) {
+  if (root.nodeType !== 1) return;
+  if (root.matches('i.ti')) hydrateIcon(root);
+  root.querySelectorAll('i.ti').forEach(hydrateIcon);
+}
+hydrateIcons(document.body);
+new MutationObserver(muts => {
+  for (const m of muts) {
+    if (m.type === 'attributes') { if (m.target.matches && m.target.matches('i.ti')) hydrateIcon(m.target); }
+    else m.addedNodes.forEach(hydrateIcons);
+  }
+}).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+
+function esc(str) {
+  return String(str ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+function initials(name) {
+  const parts = String(name || '').replace(/^(mr|mrs|ms|mx|dr|coach)\.?\s+/i, '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '?';
+  return (parts.length === 1 ? parts[0].slice(0, 2) : parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+function tint(hex, a) {
+  const n = parseInt(String(hex).replace('#', ''), 16);
+  if (isNaN(n)) return '#f1f5f9';
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  const m = c => Math.round(c + (255 - c) * (1 - a));
+  return `rgb(${m(r)},${m(g)},${m(b)})`;
+}
+function clampInt(v, lo, hi, def) {
+  const n = parseInt(v, 10);
+  if (isNaN(n)) return def;
+  return Math.max(lo, Math.min(hi, n));
+}
+function periodLabels() {
+  const custom = String(S.periodLabels || '').split(',').map(x => x.trim());
+  const out = [];
+  for (let p = 0; p < S.periods; p++) {
+    const c = custom[p];
+    out.push(c ? (/^\d+$/.test(c) ? 'Period ' + c : c) : 'Period ' + (p + 1));
+  }
+  return out;
+}
+function shortLabel(p) {
+  const custom = String(S.periodLabels || '').split(',').map(x => x.trim())[p];
+  return custom ? (/^\d+$/.test(custom) ? 'P' + custom : custom) : 'P' + (p + 1);
+}
+
+// ════════════════════════════════════════════════
+//  STORAGE & UNDO
+// ════════════════════════════════════════════════
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+
+function persist() {
+  activeScn().state = S;
+  const ok = lsSet(LS_KEY, JSON.stringify(W));
+  const el = document.getElementById('saveStatus');
+  if (el) {
+    const t = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    el.textContent = ok ? `Saved in this browser at ${t}.` : 'Browser storage unavailable — use Save File.';
+  }
+}
+
+function saveState() {
+  historyStack.push(JSON.stringify(S));
+  if (historyStack.length > 60) historyStack.shift();
+  document.getElementById('btnUndo').disabled = false;
+}
+
+function actionUndo() {
+  if (!historyStack.length) return;
+  S = JSON.parse(historyStack.pop());
+  if (selectedSec && !secById(selectedSec)) selectedSec = null;
+  syncSetupInputs();
+  render();
+  document.getElementById('btnUndo').disabled = historyStack.length === 0;
+  toast('Undone');
+}
+
+function normalizeState(obj) {
+  const st = Object.assign(blankState(), obj || {});
+  st.periods = clampInt(st.periods, 1, 12, 6);
+  st.defaultCap = clampInt(st.defaultCap, 1, 200, 30);
+  st.courses = Array.isArray(st.courses) ? st.courses : [];
+  st.teachers = Array.isArray(st.teachers) ? st.teachers : [];
+  st.sections = Array.isArray(st.sections) ? st.sections : [];
+  st.courses.forEach((c, i) => {
+    c.name = c.name || 'Course'; c.code = c.code || '';
+    c.enrollment = Math.max(0, parseInt(c.enrollment, 10) || 0);
+    c.cap = Math.max(1, parseInt(c.cap, 10) || st.defaultCap);
+    c.sections = Math.max(0, parseInt(c.sections, 10) || 0);
+    c.auto = c.auto !== false;
+    c.color = /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : PALETTE[i % PALETTE.length];
+  });
+  st.teachers.forEach(t => {
+    t.name = t.name || 'Teacher';
+    t.room = String(t.room ?? '').trim();
+    t.maxSections = clampInt(t.maxSections, 0, 12, Math.max(0, st.periods - 1));
+    t.preps = (t.preps && typeof t.preps === 'object') ? t.preps : {};
+    Object.keys(t.preps).forEach(p => { if (+p >= st.periods || !['locked', 'auto'].includes(t.preps[p])) delete t.preps[p]; });
+    t.quals = Array.isArray(t.quals) ? t.quals.filter(id => st.courses.some(c => c.id === id)) : [];
+    t.removed = !!t.removed;
+    t.whatIfNew = !!t.whatIfNew;
+    if (!t.removed) delete t.removedSnap;
+    if (!t.removed && !t.whatIfNew) { delete t.removed; delete t.whatIfNew; }
+  });
+  const cIds = new Set(st.courses.map(c => c.id)), tIds = new Set(st.teachers.map(t => t.id));
+  st.sections = st.sections.filter(s => cIds.has(s.courseId));
+  const used = new Set();
+  st.sections.forEach(s => {
+    if (s.teacherId != null && (!tIds.has(s.teacherId) || st.teachers.find(t => t.id === s.teacherId).removed)) { s.teacherId = null; s.period = null; }
+    if (s.teacherId == null || s.period == null || s.period >= st.periods || s.period < 0) s.period = null;
+    if (s.period != null) {
+      const k = s.teacherId + '|' + s.period;
+      const t = st.teachers.find(x => x.id === s.teacherId);
+      if (used.has(k) || (t && t.preps[s.period])) s.period = null; else used.add(k);
+    }
+    s.locked = !!s.locked;
+    s.sis = String(s.sis ?? '').trim().slice(0, 40);
+    if (!s.sis) delete s.sis;
+  });
+  const maxId = Math.max(0, ...st.courses.map(c => c.id), ...st.teachers.map(t => t.id), ...st.sections.map(s => s.id));
+  st.nextId = Math.max(st.nextId || 1, maxId + 1);
+  return st;
+}
+
+// ════════════════════════════════════════════════
+//  SAMPLE DATA
+// ════════════════════════════════════════════════
+function buildSample() {
+  S = blankState();
+  S.dept = 'Science'; S.year = '2027–2028'; S.periods = 6; S.defaultCap = 32;
+  const defs = [
+    ['Biology', 'BIO', 400, 32], ['Chemistry', 'CHEM', 280, 32], ['Physics', 'PHYS', 160, 32],
+    ['AP Biology', 'APBIO', 60, 30], ['AP Chemistry', 'APCHEM', 45, 30], ['Earth Science', 'EARTH', 140, 30],
+    ['Anatomy & Physiology', 'ANAT', 90, 30]
+  ];
+  const C = {};
+  defs.forEach((d, i) => {
+    const c = { id: uid(), name: d[0], code: d[1], enrollment: d[2], cap: d[3], auto: true,
+                sections: recommendedSections(d[2], d[3]), color: PALETTE[i % PALETTE.length] };
+    S.courses.push(c); C[d[1]] = c.id;
+  });
+  const tdefs = [
+    ['Ms. Alvarez', ['BIO', 'APBIO'], 3, '201'], ['Mr. Brooks', ['BIO', 'ANAT'], null, '202'], ['Dr. Chen', ['CHEM', 'APCHEM'], 1, '210'],
+    ['Ms. Davis', ['CHEM', 'BIO'], null, '211'], ['Mr. Evans', ['PHYS', 'EARTH'], 5, '215'], ['Ms. Foster', ['EARTH', 'BIO'], null, '203'],
+    ['Mr. Garcia', ['CHEM', 'PHYS'], null, '212'], ['Ms. Hughes', ['BIO', 'ANAT', 'EARTH'], 2, '204']
+  ];
+  tdefs.forEach(d => {
+    const t = { id: uid(), name: d[0], room: d[3], maxSections: 5, preps: {}, quals: d[1].map(code => C[code]) };
+    if (d[2] != null) t.preps[d[2]] = 'locked';
+    S.teachers.push(t);
+  });
+  S.courses.forEach(syncSections);
+}
+
+// ════════════════════════════════════════════════
+//  SECTION SYNC & DERIVED DATA
+// ════════════════════════════════════════════════
+function syncSections(c) {
+  const secs = S.sections.filter(s => s.courseId === c.id);
+  const want = Math.max(0, c.sections | 0);
+  while (secs.length < want) {
+    const s = { id: uid(), courseId: c.id, teacherId: null, period: null, locked: false };
+    S.sections.push(s); secs.push(s);
+  }
+  if (secs.length > want) {
+    const rank = s => (s.locked ? 4 : 0) + (isPlaced(s) ? 2 : 0) + (s.teacherId != null ? 1 : 0);
+    const drop = [...secs].sort((a, b) => rank(a) - rank(b) || b.id - a.id).slice(0, secs.length - want);
+    const ids = new Set(drop.map(s => s.id));
+    S.sections = S.sections.filter(s => !ids.has(s.id));
+    if (ids.has(selectedSec)) selectedSec = null;
+  }
+}
+
+function derive() {
+  const byCourse = new Map(S.courses.map(c => [c.id, []]));
+  S.sections.forEach(s => { if (byCourse.has(s.courseId)) byCourse.get(s.courseId).push(s); });
+  const num = new Map(), enroll = new Map();
+  byCourse.forEach((arr, cid) => {
+    arr.sort((a, b) => a.id - b.id);
+    const c = courseById(cid);
+    const n = arr.length;
+    const base = n ? Math.floor(c.enrollment / n) : 0;
+    const extra = n ? c.enrollment % n : 0;
+    arr.forEach((s, i) => { num.set(s.id, i + 1); enroll.set(s.id, base + (i < extra ? 1 : 0)); });
+  });
+  const cell = new Map();
+  S.sections.forEach(s => { if (isPlaced(s)) cell.set(s.teacherId + '|' + s.period, s); });
+  return { byCourse, num, enroll, cell };
+}
+
+function canTeach(t, courseId) { return !t.quals.length || t.quals.includes(courseId); }
+
+// ════════════════════════════════════════════════
+//  RENDERING
+// ════════════════════════════════════════════════
+function render() {
+  const D = derive();
+  currentDiff = computeDiff();
+  renderScenarios();
+  renderHeader(D);
+  renderCourseList(D);
+  renderTeacherList();
+  renderTray(D);
+  renderCollapsed();
+  renderGrid(D);
+  renderFocusBar();
+  renderCoverage(D);
+  renderChanges();
+  renderInspector(D);
+  persist();
+}
+
+function renderHeader(D) {
+  const scn = activeScn();
+  const title = [S.dept ? S.dept + ' Department' : 'Department', 'Master Schedule'].join(' — ') + (scn.main ? '' : ` (What-If: ${scn.name})`);
+  document.getElementById('stageTitle').textContent = title;
+  document.getElementById('stageSub').textContent = (S.year ? S.year + ' · ' : '') + `${S.periods} periods · ${activeTeachers().length} teachers${S.teachers.length !== activeTeachers().length ? ` (${S.teachers.length - activeTeachers().length} removed)` : ''} · ${S.courses.length} courses`;
+  const total = S.sections.length;
+  const placed = S.sections.filter(isPlaced).length;
+  const un = total - placed;
+  let open = 0, preps = 0;
+  activeTeachers().forEach(t => {
+    const np = Object.keys(t.preps).length;
+    preps += np;
+    const load = S.sections.filter(s => s.teacherId === t.id && s.period != null).length;
+    open += Math.max(0, Math.min(t.maxSections, S.periods - np) - load);
+  });
+  const students = S.courses.reduce((a, c) => a + c.enrollment, 0);
+  document.getElementById('statPills').innerHTML = `
+    <span class="pill"><i class="ti ti-users-group"></i> <b>${students.toLocaleString()}</b> students</span>
+    <span class="pill ${un ? 'warn' : (total ? 'ok' : '')}"><i class="ti ti-layout-grid"></i> <b>${placed}</b>/${total} placed</span>
+    <span class="pill"><i class="ti ti-square-dashed"></i> <b>${open}</b> open slots</span>
+    <span class="pill"><i class="ti ti-lock"></i> <b>${preps}</b> preps</span>`;
+}
+
+function renderCourseList(D) {
+  const el = document.getElementById('courseList');
+  document.getElementById('courseSortRow').style.display = S.courses.length > 1 ? 'flex' : 'none';
+  if (!S.courses.length) { el.innerHTML = '<div class="empty-note">No courses yet. Click <b>Add</b> to create one.</div>'; return; }
+  el.innerHTML = S.courses.map(c => {
+    const secs = D.byCourse.get(c.id) || [];
+    const placed = secs.filter(isPlaced).length;
+    const avg = secs.length ? Math.ceil(c.enrollment / secs.length) : 0;
+    const avgTxt = secs.length ? (avg > c.cap ? `<span class="bad">~${avg}/sec</span>` : `~${avg}/sec`) : '<span class="amber">0 sections</span>';
+    const plTxt = placed < secs.length ? `<span class="amber">${placed}/${secs.length} placed</span>` : `${placed}/${secs.length} placed`;
+    return `<div class="list-item c-item" draggable="true" data-cid="${c.id}">
+      <span class="grip" tabindex="0" title="Drag to reorder (or Alt + ↑/↓)" aria-label="Reorder ${esc(c.name)}">${ico('grip')}</span>
+      <span class="swatch" style="background:${c.color}"></span>
+      <div class="li-text" onclick="openCourseModal(${c.id})">
+        <div class="li-name">${esc(c.name)}${c.code ? ` <span style="color:#64748b;font-weight:500">(${esc(c.code)})</span>` : ''}</div>
+        <div class="li-meta">${c.enrollment} students · ${avgTxt} · ${plTxt}</div>
+      </div>
+      <button class="icon-btn" title="Sections" aria-label="Edit sections of ${esc(c.name)}" onclick="cmOpenTab='sections';openCourseModal(${c.id})">${ico('hash')}</button>
+      <button class="icon-btn" title="Edit course" aria-label="Edit course" onclick="openCourseModal(${c.id})">${ico('pencil')}</button>
+      <button class="icon-btn danger" title="Delete course" aria-label="Delete course" onclick="actionDeleteCourse(${c.id})">${ico('trash')}</button>
+    </div>`;
+  }).join('');
+}
+
+function renderTeacherList() {
+  const el = document.getElementById('teacherList');
+  document.getElementById('teacherSortRow').style.display = S.teachers.length > 1 ? 'flex' : 'none';
+  if (!S.teachers.length) { el.innerHTML = '<div class="empty-note">No teachers yet. Click <b>Add</b> to create one.</div>'; return; }
+  el.innerHTML = S.teachers.map(t => {
+    const load = S.sections.filter(s => s.teacherId === t.id && s.period != null).length;
+    const preps = Object.keys(t.preps).map(Number).sort((a, b) => a - b).map(shortLabel);
+    const loadTxt = load > t.maxSections ? `<span class="bad">${load}/${t.maxSections} sections</span>` : `${load}/${t.maxSections} sections`;
+    const quals = t.quals.map(id => courseById(id)).filter(Boolean).map(c => c.code || c.name);
+    const inWhatIf = !activeScn().main;
+    const tags = (t.whatIfNew ? ' <span class="new-tag" title="Added in this what-if only">NEW</span>' : '') + (t.removed ? ' <span class="removed-tag">REMOVED</span>' : '');
+    const whatIfBtn = !inWhatIf ? '' : t.removed
+      ? `<button class="icon-btn ok-btn" title="Restore ${esc(t.name)} in this what-if" aria-label="Restore ${esc(t.name)}" onclick="restoreTeacher(${t.id})">${ico('user-check')}</button>`
+      : `<button class="icon-btn warn-btn" title="Remove ${esc(t.name)} in this what-if only" aria-label="Remove ${esc(t.name)} in this what-if" onclick="removeTeacherWhatIf(${t.id})">${ico('user-x')}</button>`;
+    return `<div class="list-item t-item${t.removed ? ' is-removed' : ''}" draggable="true" data-tid="${t.id}">
+      <span class="grip" tabindex="0" title="Drag to reorder (or Alt + ↑/↓)" aria-label="Reorder ${esc(t.name)}">${ico('grip')}</span>
+      <span class="avatar">${esc(initials(t.name))}</span>
+      <div class="li-text" onclick="openTeacherModal(${t.id})">
+        <div class="li-name"><span class="${t.removed ? 'strike' : ''}">${esc(t.name)}</span>${t.room ? ` <span class="room-tag">Rm ${esc(t.room)}</span>` : ''}${tags}</div>
+        ${t.removed ? `<div class="li-meta">Removed</div>` : `<div class="li-meta">${loadTxt} · ${preps.length ? 'Prep ' + preps.join(', ') : '<span class="amber">No prep</span>'}</div>`}
+        <div class="li-meta">${quals.length ? esc(quals.join(', ')) : '<i>Any course</i>'}</div>
+      </div>
+      ${whatIfBtn}
+      ${t.removed ? '' : `<button class="icon-btn focus-btn${focusTeacherId === t.id ? ' on' : ''}" title="${focusTeacherId === t.id ? 'Show all teachers' : 'Show only this teacher'}" aria-label="${focusTeacherId === t.id ? 'Show all teachers' : 'Show only ' + esc(t.name)}" onclick="toggleFocus(${t.id})">${ico('search')}</button>`}
+      <button class="icon-btn" title="Edit teacher" aria-label="Edit teacher" onclick="openTeacherModal(${t.id})">${ico('pencil')}</button>
+      <button class="icon-btn danger" title="Delete teacher" aria-label="Delete teacher" onclick="actionDeleteTeacher(${t.id})">${ico('trash')}</button>
+    </div>`;
+  }).join('');
+}
+
+function chipHTML(s, D, inGrid) {
+  const c = courseById(s.courseId);
+  const t = s.teacherId != null ? teacherById(s.teacherId) : null;
+  const sel = selectedSec === s.id ? ' selected' : '';
+  const selSec = selectedSec ? secById(selectedSec) : null;
+  const same = !sel && selSec && selSec.courseId === s.courseId ? ' same' : '';
+  const warn = inGrid && t && !canTeach(t, c.id);
+  const e = D.enroll.get(s.id);
+  const nSec = (D.byCourse.get(c.id) || []).length;
+  const avg = nSec ? Math.round(c.enrollment / nSec) : 0;
+  const label = secLabel(s, D);
+  const tip = `${c.name} · Section ${D.num.get(s.id)}${s.sis ? ' · SIS #' + s.sis : ''} · ${e} students${t ? ' · ' + t.name + (t.room ? ' (Rm ' + t.room + ')' : '') : ''}${s.locked ? ' · Locked' : ''}`;
+  return `<div class="chip${sel}${same}${s.locked ? ' locked' : ''}" draggable="${!s.locked}" data-sec="${s.id}"
+    style="--cc:${c.color};background:${tint(c.color, 0.13)}" title="${esc(tip)}">
+    <div class="chip-top"><span class="chip-name">${esc(c.name)}</span>${warn ? '<i class="ti ti-alert-triangle warn" title="Not on this teacher\'s course list"></i>' : ''}${s.locked ? '<i class="ti ti-lock"></i>' : ''}</div>
+    <div class="chip-code">${esc(label)}</div>
+    ${inGrid ? `<div class="chip-avg${avg > c.cap ? ' over' : ''}" title="Average students per section of ${esc(c.name)} (target ${c.cap})">Avg. ${avg}</div>` : `<div class="chip-meta"><span class="${e > c.cap ? 'over' : ''}">${e} stu</span>${t ? `<span class="tchip" title="${esc(t.name)}">${esc(initials(t.name))}</span>` : ''}</div>`}
+  </div>`;
+}
+
+function renderTray(D) {
+  const filterSel = document.getElementById('trayFilter');
+  const cur = filterSel.value;
+  filterSel.innerHTML = '<option value="">All courses</option>' + S.courses.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  filterSel.value = S.courses.some(c => String(c.id) === cur) ? cur : '';
+  const fid = filterSel.value ? +filterSel.value : null;
+  const order = new Map(S.courses.map((c, i) => [c.id, i]));
+  const un = S.sections.filter(s => !isPlaced(s));
+  const ft = focusTeacher();
+  const fq = ft && focusQualsOnly && ft.quals.length;
+  const allWrap = document.getElementById('trayAllWrap');
+  allWrap.style.display = ft && ft.quals.length ? 'flex' : 'none';
+  if (ft) {
+    document.getElementById('trayAll').checked = !focusQualsOnly;
+    const hidden = un.filter(s => (fid == null || s.courseId === fid) && !ft.quals.includes(s.courseId) && s.teacherId !== ft.id).length;
+    document.getElementById('trayAllLbl').textContent = focusQualsOnly ? `Show all sections${hidden ? ` (+${hidden} ${ft.name} can't teach)` : ''}` : 'Show all sections';
+  }
+  const shown = un.filter(s => (fid == null || s.courseId === fid) && (!fq || ft.quals.includes(s.courseId) || s.teacherId === ft.id))
+    .sort((a, b) => order.get(a.courseId) - order.get(b.courseId) || a.id - b.id);
+  document.getElementById('trayCount').textContent = un.length;
+  const tray = document.getElementById('tray');
+  if (!shown.length) {
+    tray.innerHTML = `<div class="tray-empty">${un.length ? (fq ? `No unassigned sections ${esc(ft.name)} can teach${fid != null ? ' for this course' : ''}.` : 'No unassigned sections for this course.') : (S.sections.length ? '<i class="ti ti-circle-check" style="color:#1a7a3a"></i> Every section is placed. Drag a section here to unassign it.' : 'Add courses to generate sections.')}</div>`;
+  } else {
+    tray.innerHTML = shown.map(s => chipHTML(s, D, false)).join('');
+    if (ft && !fq && ft.quals.length) shown.forEach(s => {
+      if (ft.quals.includes(s.courseId)) return;
+      const el = tray.querySelector(`.chip[data-sec="${s.id}"]`);
+      if (!el) return;
+      el.classList.add('cant-teach');
+      el.title = `Not on ${ft.name}'s course list · ` + el.title;
+      el.querySelector('.chip-top').insertAdjacentHTML('beforeend', '<i class="ti ti-alert-triangle warn"></i>');
+    });
+  }
+}
+
+function renderGrid(D) {
+  const P = S.periods, L = periodLabels();
+  let h = '<table class="sched"><thead><tr><th>Teacher</th>';
+  L.forEach(l => { h += `<th>${esc(l)}</th>`; });
+  h += '</tr></thead><tbody>';
+  if (!S.teachers.length) {
+    h += `<tr><td colspan="${P + 1}" class="empty-row">Add a teacher to start building the schedule grid.</td></tr>`;
+  }
+  const focusT = focusTeacher();
+  (focusT ? [focusT] : S.teachers).forEach(t => {
+    if (t.removed) {
+      h += `<tr class="removed-row"><th class="row-head" title="${esc(t.name)} is removed in this what-if">
+        <div class="rh-name"><span class="strike">${esc(t.name)}</span>${t.room ? `<span class="room-tag">Rm ${esc(t.room)}</span>` : ''}</div><br>
+        <div class="rh-meta" style="color:var(--btn-danger);font-weight:700">Removed</div><br>
+        <button class="rh-restore no-print" data-restore="${t.id}">${ico('user-check')} Restore</button></th>`;
+      for (let p = 0; p < P; p++) h += `<td class="cell removed-cell" data-t="${t.id}" data-p="${p}"></td>`;
+      h += '</tr>';
+      return;
+    }
+    const mine = S.sections.filter(s => s.teacherId === t.id && s.period != null);
+    const nCourses = new Set(mine.map(s => s.courseId)).size;
+    const over = mine.length > t.maxSections;
+    const on = focusT && focusT.id === t.id;
+    h += `<tr${on ? ' class="focus-row"' : ''}><th class="row-head" data-edit-teacher="${t.id}" title="Edit ${esc(t.name)}">
+      <div class="rh-top"><div class="rh-name">${esc(t.name)}${t.room ? `<span class="room-tag">Rm ${esc(t.room)}</span>` : ''}${t.whatIfNew ? '<span class="new-tag" title="Added in this what-if only">NEW</span>' : ''} <i class="ti ti-pencil"></i></div>
+      <button class="rh-focus no-print${on ? ' on' : ''}" data-focus="${t.id}" title="${on ? 'Show all teachers' : 'Show only ' + esc(t.name)}" aria-label="${on ? 'Show all teachers' : 'Show only ' + esc(t.name)}">${ico(on ? 'search-off' : 'search')}</button></div>
+      <div class="rh-meta${over ? ' over' : ''}">${mine.length}/${t.maxSections} sections · ${nCourses} course${nCourses === 1 ? '' : 's'}</div></th>`;
+    for (let p = 0; p < P; p++) {
+      const prep = t.preps[p];
+      const s = D.cell.get(t.id + '|' + p);
+      if (prep) {
+        const locked = prep === 'locked';
+        h += `<td class="cell prep${locked ? '' : ' auto'}${cellDiffClass(t.id, p)}" data-t="${t.id}" data-p="${p}">
+          <div class="prep-tag"><i class="ti ti-${locked ? 'lock' : 'lock-open'}" style="font-size:14px"></i>PREP<small>${locked ? 'Locked' : 'Suggested'}</small></div>
+          ${locked ? `<button class="cell-btn" data-prep="${t.id}|${p}" title="Remove this prep"><i class="ti ti-x"></i> Remove</button>`
+                   : `<button class="cell-btn" data-prep="${t.id}|${p}" title="Lock this prep in place"><i class="ti ti-lock"></i> Lock</button>`}
+        </td>`;
+      } else if (s) {
+        h += `<td class="cell${cellDiffClass(t.id, p)}" data-t="${t.id}" data-p="${p}">${chipHTML(s, D, true)}</td>`;
+      } else {
+        h += `<td class="cell open${cellDiffClass(t.id, p)}" data-t="${t.id}" data-p="${p}"><button class="cell-btn" data-prep="${t.id}|${p}" title="Lock a prep period here"><i class="ti ti-lock"></i> Prep</button></td>`;
+      }
+    }
+    h += '</tr>';
+  });
+  if (S.teachers.length && !focusT) {
+    const seats = Array(P).fill(0), secs = Array(P).fill(0), preps = Array(P).fill(0);
+    S.sections.forEach(s => { if (isPlaced(s)) { seats[s.period] += D.enroll.get(s.id); secs[s.period]++; } });
+    activeTeachers().forEach(t => Object.keys(t.preps).forEach(p => preps[+p]++));
+    const maxSeats = Math.max(1, ...seats);
+    h += '<tr class="period-sum"><th class="row-head">Period Totals</th>';
+    for (let p = 0; p < P; p++) {
+      h += `<td class="sum-cell"><b>${seats[p].toLocaleString()}</b> students<br>${secs[p]} sections · ${preps[p]} prep${preps[p] === 1 ? '' : 's'}
+        <div class="sum-bar"><span style="width:${Math.round(seats[p] / maxSeats * 100)}%"></span></div></td>`;
+    }
+    h += '</tr>';
+  }
+  h += '</tbody></table>';
+  document.getElementById('gridWrap').innerHTML = h;
+}
+
+function renderCoverage(D) {
+  const wrap = document.getElementById('coverageWrap');
+  if (!S.courses.length) { wrap.innerHTML = '<div class="empty-row">No courses yet.</div>'; return; }
+  let h = `<table class="cov"><thead><tr><th>Course</th><th class="num">Enrolled</th><th class="num">Target Size</th><th class="num">Sections</th>
+    <th class="num">Placed</th><th class="num">Avg Size</th><th>Periods Offered</th><th>Teachers</th></tr></thead><tbody>`;
+  S.courses.forEach(c => {
+    const secs = D.byCourse.get(c.id) || [];
+    const placed = secs.filter(isPlaced);
+    const avg = secs.length ? c.enrollment / secs.length : 0;
+    const counts = Array(S.periods).fill(0);
+    placed.forEach(s => counts[s.period]++);
+    const allowed = Math.ceil(secs.length / S.periods);
+    const periodsTxt = counts.map((n, p) => n ? `<span class="tag${n > allowed ? ' dup' : ''}">${esc(shortLabel(p))}${n > 1 ? ' ×' + n : ''}</span>` : '').join('') || '<span style="color:#94a3b8">—</span>';
+    const tmap = new Map();
+    placed.forEach(s => tmap.set(s.teacherId, (tmap.get(s.teacherId) || 0) + 1));
+    const tTxt = [...tmap].map(([tid, n]) => { const t = teacherById(tid); return t ? `${esc(t.name)}${n > 1 ? ' (' + n + ')' : ''}` : ''; }).join(', ') || '<span style="color:#94a3b8">—</span>';
+    h += `<tr>
+      <td><span class="swatch" style="background:${c.color};display:inline-block;vertical-align:-2px;margin-right:6px"></span><b>${esc(c.name)}</b></td>
+      <td class="num">${c.enrollment}</td><td class="num">${c.cap}</td><td class="num">${secs.length}</td>
+      <td class="num ${placed.length < secs.length ? 'amber-text' : 'ok-text'}">${placed.length}/${secs.length}</td>
+      <td class="num ${avg > c.cap ? 'bad-text' : ''}">${secs.length ? avg.toFixed(1) : '—'}</td>
+      <td>${periodsTxt}</td><td style="font-size:8.5pt">${tTxt}</td></tr>`;
+  });
+  h += '</tbody></table>';
+  wrap.innerHTML = h;
+}
+
+function renderInspector(D) {
+  const el = document.getElementById('inspector');
+  const s = selectedSec ? secById(selectedSec) : null;
+  if (!s) {
+    el.innerHTML = `<div style="color:#64748b;font-size:9.5pt;font-style:italic;text-align:center;padding:6px 0;">
+      No section selected. Click a section on the grid or in the tray to edit it.<br><br>
+      <i class="ti ti-keyboard"></i> Tip: Press <b>Delete</b> to send a selected section back to the tray. <b>Ctrl/⌘+Z</b> undoes.</div>`;
+    return;
+  }
+  const c = courseById(s.courseId);
+  const L = periodLabels();
+  const teacherOpts = activeTeachers().map(t => `<option value="${t.id}" ${s.teacherId === t.id ? 'selected' : ''}>${esc(t.name)}${t.room ? ' · Rm ' + esc(t.room) : ''}${canTeach(t, c.id) ? '' : ' ⚠'}</option>`).join('');
+  const t = s.teacherId != null ? teacherById(s.teacherId) : null;
+  const periodOpts = L.map((l, p) => {
+    let note = '';
+    if (t) {
+      if (t.preps[p]) note = ' (prep)';
+      else { const occ = D.cell.get(t.id + '|' + p); if (occ && occ.id !== s.id) { const oc = courseById(occ.courseId); note = ` (${oc.code || oc.name})`; } }
+    }
+    return `<option value="${p}" ${s.period === p ? 'selected' : ''}>${esc(l)}${note}</option>`;
+  }).join('');
+  const e = D.enroll.get(s.id);
+  el.innerHTML = `
+    <div class="insp-head"><span class="swatch" style="background:${c.color}"></span>
+      <div><div class="insp-title">${esc(secLabel(s, D))} · ${esc(c.name)}</div>
+      <div class="insp-sub">${e} students (target ${c.cap}) · ${isPlaced(s) ? 'Scheduled' : 'Unassigned'}</div></div></div>
+    <div class="field-row"><label for="inSis">SIS Section #</label>
+      <input type="text" id="inSis" maxlength="40" placeholder="e.g., 12345 or 1212-03" value="${esc(s.sis || '')}"
+        onchange="inspectorSetSis(this.value)" onkeydown="if(event.key==='Enter'){this.blur();}">
+      ${(() => { const dup = s.sis && S.sections.find(x => x.id !== s.id && x.courseId === s.courseId && x.sis && x.sis.toLowerCase() === s.sis.toLowerCase()); if (!dup) return '<div class="field-hint">The section number from your SIS, so you can find it there. <a href="#" onclick="openSisTable();return false">Enter many at once</a></div>'; const dc = courseById(dup.courseId); return `<div class="field-hint" style="color:var(--btn-danger)"><i class="ti ti-alert-triangle"></i> Also used by another ${esc(dc.name)} section.</div>`; })()}
+    </div>
+    <div class="grid-2">
+      <div class="field-row"><label>Teacher</label><select id="inTeacher" onchange="inspectorSetTeacher(this.value)"><option value="">Unassigned</option>${teacherOpts}</select></div>
+      <div class="field-row"><label>Period</label><select id="inPeriod" onchange="inspectorSetPeriod(this.value)" ${t ? '' : 'disabled'}><option value="">Unassigned</option>${periodOpts}</select></div>
+    </div>
+    ${t && !canTeach(t, c.id) ? `<div class="action-banner warn" style="margin-bottom:10px"><i class="ti ti-alert-triangle"></i> ${esc(t.name)} isn't on the course list for ${esc(c.name)}.</div>` : ''}
+    ${t && !isPlaced(s) ? `<div class="action-banner" style="margin-bottom:10px"><i class="ti ti-info-circle"></i> Teacher is set. The optimizer will keep ${esc(t.name)} on this section and choose a period.</div>` : ''}
+    <div class="toggle-row"><input type="checkbox" id="inLock" ${s.locked ? 'checked' : ''} onchange="inspectorSetLock(this.checked)"><label for="inLock">Lock section (optimizer won't move it)</label></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="actionUnassignSelected()"><i class="ti ti-arrow-back-up"></i> Send to Tray</button>
+      <button class="btn btn-danger" onclick="actionRemoveSection()"><i class="ti ti-trash"></i> ${inWhatIf() ? 'Collapse Section' : 'Remove Section'}</button>
+    </div>`;
+}
+
+// ════════════════════════════════════════════════
+//  SETUP
+// ════════════════════════════════════════════════
+function syncSetupInputs() {
+  document.getElementById('setDept').value = S.dept;
+  document.getElementById('setYear').value = S.year;
+  document.getElementById('setPeriods').value = S.periods;
+  document.getElementById('setCap').value = S.defaultCap;
+  document.getElementById('setLabels').value = S.periodLabels;
+}
+function updateSetup() {
+  S.dept = document.getElementById('setDept').value.trim();
+  S.year = document.getElementById('setYear').value.trim();
+  S.defaultCap = clampInt(document.getElementById('setCap').value, 1, 200, S.defaultCap);
+  S.periodLabels = document.getElementById('setLabels').value;
+  render();
+}
+function updatePeriods() {
+  const n = clampInt(document.getElementById('setPeriods').value, 1, 12, S.periods);
+  document.getElementById('setPeriods').value = n;
+  if (n === S.periods) return;
+  saveState();
+  let bumped = 0;
+  if (n < S.periods) {
+    S.sections.forEach(s => { if (s.period != null && s.period >= n) { s.period = null; s.locked = false; bumped++; } });
+    S.teachers.forEach(t => Object.keys(t.preps).forEach(p => { if (+p >= n) delete t.preps[p]; }));
+  }
+  S.teachers.forEach(t => { if (t.maxSections === S.periods - 1 || t.maxSections > n) t.maxSections = Math.max(0, n - 1); });
+  S.periods = n;
+  render();
+  toast(bumped ? `${n} periods. ${bumped} section${bumped === 1 ? '' : 's'} moved to the tray.` : `Schedule now has ${n} periods.`);
+}
+
+// ════════════════════════════════════════════════
+//  PLACEMENT (DRAG & DROP + INSPECTOR)
+// ════════════════════════════════════════════════
+function moveSection(secId, teacherId, period) {
+  const s = secById(secId);
+  if (!s) return false;
+  if (teacherId == null) {
+    if (!isPlaced(s) && s.teacherId == null) return false;
+    saveState();
+    s.teacherId = null; s.period = null;
+    return true;
+  }
+  const t = teacherById(teacherId);
+  if (t.removed) { toast(`${t.name} is removed in this what-if.`); return false; }
+  if (t.preps[period]) {
+    if (t.preps[period] === 'auto') { saveState(); delete t.preps[period]; }
+    else { toast(`${shortLabel(period)} is a locked prep for ${t.name}.`); return false; }
+  } else {
+    saveState();
+  }
+  const occ = S.sections.find(x => x.id !== s.id && x.teacherId === teacherId && x.period === period);
+  if (occ && occ.locked) { historyStack.pop(); toast('That cell holds a locked section.'); document.getElementById('btnUndo').disabled = !historyStack.length; return false; }
+  const from = { t: s.teacherId, p: s.period };
+  s.teacherId = teacherId; s.period = period;
+  if (occ) {
+    if (from.p != null && from.t != null) { occ.teacherId = from.t; occ.period = from.p; }
+    else { occ.teacherId = null; occ.period = null; }
+  }
+  return true;
+}
+
+const stage = document.getElementById('stage-panel');
+
+stage.addEventListener('dragstart', e => {
+  const chip = e.target.closest && e.target.closest('.chip');
+  if (!chip) return;
+  dragId = +chip.dataset.sec;
+  e.dataTransfer.effectAllowed = 'move';
+  try { e.dataTransfer.setData('text/plain', String(dragId)); } catch (err) {}
+  chip.classList.add('dragging');
+  highlightTargets(secById(dragId));
+});
+stage.addEventListener('dragend', () => { dragId = null; clearHighlights(); });
+
+stage.addEventListener('dragover', e => {
+  if (dragId == null) return;
+  const zone = e.target.closest('td.cell, #tray');
+  if (!zone) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  document.querySelectorAll('.drag-over').forEach(x => { if (x !== zone) x.classList.remove('drag-over'); });
+  zone.classList.add('drag-over');
+});
+stage.addEventListener('dragleave', e => {
+  const zone = e.target.closest && e.target.closest('td.cell, #tray');
+  if (zone && !zone.contains(e.relatedTarget)) zone.classList.remove('drag-over');
+});
+stage.addEventListener('drop', e => {
+  if (dragId == null) return;
+  const zone = e.target.closest('td.cell, #tray');
+  if (!zone) return;
+  e.preventDefault();
+  const id = dragId;
+  dragId = null;
+  clearHighlights();
+  let changed;
+  if (zone.id === 'tray') changed = moveSection(id, null, null);
+  else changed = moveSection(id, +zone.dataset.t, +zone.dataset.p);
+  if (changed) { selectedSec = id; render(); }
+});
+
+stage.addEventListener('click', e => {
+  const rb = e.target.closest('[data-restore]');
+  if (rb) { restoreTeacher(+rb.dataset.restore); return; }
+  const fb = e.target.closest('[data-focus]');
+  if (fb) { e.stopPropagation(); toggleFocus(+fb.dataset.focus); return; }
+  const prepBtn = e.target.closest('[data-prep]');
+  if (prepBtn) { const [t, p] = prepBtn.dataset.prep.split('|').map(Number); togglePrep(t, p); return; }
+  const chip = e.target.closest('.chip');
+  if (chip) { selectedSec = +chip.dataset.sec; revealInspector(); render(); return; }
+  const rh = e.target.closest('[data-edit-teacher]');
+  if (rh) { openTeacherModal(+rh.dataset.editTeacher); return; }
+  if (e.target.closest('td.cell, #tray')) { if (selectedSec) { selectedSec = null; render(); } }
+});
+
+function highlightTargets(s) {
+  if (!s) return;
+  document.querySelectorAll('td.cell').forEach(td => {
+    const t = teacherById(+td.dataset.t), p = +td.dataset.p;
+    if (t.removed) { td.classList.add('tgt-no'); return; }
+    const occ = S.sections.find(x => x.id !== s.id && x.teacherId === t.id && x.period === p);
+    if (t.preps[p] === 'locked' || (occ && occ.locked)) td.classList.add('tgt-no');
+    else td.classList.add(canTeach(t, s.courseId) ? 'tgt-ok' : 'tgt-warn');
+  });
+  document.getElementById('tray').classList.add('drop-ready');
+}
+function clearHighlights() {
+  document.querySelectorAll('.tgt-ok, .tgt-warn, .tgt-no, .drag-over, .dragging').forEach(x => x.classList.remove('tgt-ok', 'tgt-warn', 'tgt-no', 'drag-over', 'dragging'));
+}
+
+function togglePrep(tid, p) {
+  const t = teacherById(tid);
+  if (!t) return;
+  saveState();
+  if (t.preps[p] === 'locked') { delete t.preps[p]; toast(`Prep removed for ${t.name}.`); }
+  else if (t.preps[p] === 'auto') { t.preps[p] = 'locked'; toast(`${shortLabel(p)} prep locked for ${t.name}.`); }
+  else {
+    const occ = S.sections.find(x => x.teacherId === tid && x.period === p);
+    if (occ) { historyStack.pop(); toast('Move that section out first.'); return; }
+    t.preps[p] = 'locked';
+    toast(`${shortLabel(p)} prep locked for ${t.name}.`);
+  }
+  render();
+}
+
+function inspectorSetTeacher(v) {
+  const s = secById(selectedSec); if (!s) return;
+  const tid = v === '' ? null : +v;
+  if (tid === s.teacherId) return;
+  if (tid == null) { moveSection(s.id, null, null); render(); return; }
+  if (s.period != null) {
+    const t = teacherById(tid);
+    const occ = S.sections.find(x => x.id !== s.id && x.teacherId === tid && x.period === s.period);
+    if (!t.preps[s.period] && !occ) { saveState(); s.teacherId = tid; render(); return; }
+    const was = s.period;
+    saveState(); s.teacherId = tid; s.period = null;
+    render(); toast(`${t.name} is busy in ${shortLabel(was)} — pick a period.`);
+    return;
+  }
+  saveState(); s.teacherId = tid; render();
+}
+function inspectorSetPeriod(v) {
+  const s = secById(selectedSec); if (!s || s.teacherId == null) return;
+  if (v === '') { saveState(); s.period = null; render(); return; }
+  const p = +v;
+  const t = teacherById(s.teacherId);
+  if (t.preps[p] === 'locked') { toast(`${shortLabel(p)} is a locked prep for ${t.name}.`); render(); return; }
+  if (moveSection(s.id, s.teacherId, p)) render(); else render();
+}
+function inspectorSetSis(v) {
+  const s = secById(selectedSec); if (!s) return;
+  v = String(v).trim().slice(0, 40);
+  if ((s.sis || '') === v) return;
+  saveState();
+  if (v) s.sis = v; else delete s.sis;
+  render();
+  const dup = v && S.sections.find(x => x.id !== s.id && x.courseId === s.courseId && x.sis && x.sis.toLowerCase() === v.toLowerCase());
+  if (dup) { const dc = courseById(dup.courseId); toast(`Heads up: SIS # ${v} is also on another ${dc.name} section.`, 3500); }
+}
+function inspectorSetLock(v) {
+  const s = secById(selectedSec); if (!s) return;
+  saveState(); s.locked = v; render();
+}
+
+// ════════════════════════════════════════════════
+//  USER ACTIONS
+// ════════════════════════════════════════════════
+function actionUnassignSelected() {
+  const s = secById(selectedSec); if (!s) return;
+  if (s.locked) { saveState(); s.locked = false; s.teacherId = null; s.period = null; render(); return; }
+  if (moveSection(s.id, null, null)) render();
+}
+function actionRemoveSection() {
+  const s = secById(selectedSec); if (!s) return;
+  const D0 = derive();
+  const c = courseById(s.courseId);
+  saveState();
+  S.sections = S.sections.filter(x => x.id !== s.id);
+  c.sections = S.sections.filter(x => x.courseId === c.id).length;
+  c.auto = false;
+  selectedSec = null;
+  render();
+  toast(inWhatIf() ? `${secLabel(s, D0)} collapsed. ${c.name} now has ${c.sections} section${c.sections === 1 ? '' : 's'}.` : `${c.name} now has ${c.sections} section${c.sections === 1 ? '' : 's'}.`);
+}
+function actionAddSection(cid) {
+  const c = courseById(cid); if (!c) return;
+  saveState();
+  c.sections = S.sections.filter(x => x.courseId === c.id).length + 1;
+  c.auto = false;
+  syncSections(c);
+  render();
+  toast(`Added a section of ${c.name}.`);
+}
+async function actionDeleteCourse(cid) {
+  const c = courseById(cid); if (!c) return;
+  if (!(await confirmBox('Delete Course', `Delete <b>${esc(c.name)}</b> and all ${S.sections.filter(s => s.courseId === cid).length} of its sections?`, 'Delete'))) return;
+  saveState();
+  S.courses = S.courses.filter(x => x.id !== cid);
+  S.sections = S.sections.filter(s => s.courseId !== cid);
+  S.teachers.forEach(t => { t.quals = t.quals.filter(id => id !== cid); });
+  if (selectedSec && !secById(selectedSec)) selectedSec = null;
+  render();
+}
+async function actionDeleteTeacher(tid) {
+  const t = teacherById(tid); if (!t) return;
+  const n = S.sections.filter(s => s.teacherId === tid).length;
+  if (!(await confirmBox('Delete Teacher', `Delete <b>${esc(t.name)}</b>?${n ? ` Their ${n} section${n === 1 ? '' : 's'} will move to the tray.` : ''}`, 'Delete'))) return;
+  saveState();
+  S.sections.forEach(s => { if (s.teacherId === tid) { s.teacherId = null; s.period = null; s.locked = false; } });
+  S.teachers = S.teachers.filter(x => x.id !== tid);
+  render();
+}
+function actionUnassignAll() {
+  const movable = S.sections.filter(s => !s.locked && (isPlaced(s) || s.teacherId != null));
+  const autoPreps = S.teachers.some(t => Object.values(t.preps).includes('auto'));
+  if (!movable.length && !autoPreps) { toast('Nothing to unassign.'); return; }
+  saveState();
+  movable.forEach(s => { s.teacherId = null; s.period = null; });
+  S.teachers.forEach(t => Object.keys(t.preps).forEach(p => { if (t.preps[p] === 'auto') delete t.preps[p]; }));
+  render();
+  toast(`${movable.length} section${movable.length === 1 ? '' : 's'} moved to the tray. Locked sections and preps kept.`);
+}
+function actionRecalcSections() {
+  if (!S.courses.length) return;
+  saveState();
+  let changes = 0;
+  S.courses.forEach(c => {
+    const want = recommendedSections(c.enrollment, c.cap);
+    if (want !== c.sections) changes++;
+    c.sections = want; c.auto = true;
+    syncSections(c);
+  });
+  render();
+  toast(changes ? `Section counts updated for ${changes} course${changes === 1 ? '' : 's'}.` : 'Section counts already match enrollment.');
+}
+async function actionNewBlank() {
+  if (!(await confirmBox('New Blank Schedule', 'Clear every course, teacher, and section? Save a file first if you want to keep this schedule. (You can still Undo.)', 'Clear All'))) return;
+  saveState();
+  const periods = S.periods;
+  S = blankState(); S.periods = periods;
+  selectedSec = null;
+  syncSetupInputs(); render();
+}
+async function actionLoadSample() {
+  if (S.courses.length || S.teachers.length) {
+    if (!(await confirmBox('Load Sample', 'Replace the current schedule with the sample Science department? (You can still Undo.)', 'Load Sample'))) return;
+  }
+  saveState();
+  buildSample();
+  selectedSec = null;
+  syncSetupInputs(); render();
+  toast('Sample loaded. Try Optimize Schedule.');
+}
+
+// ════════════════════════════════════════════════
+//  COURSE & TEACHER MODALS
+// ════════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function openCourseModal(cid) {
+  editingCourseId = cid;
+  const c = cid ? courseById(cid) : null;
+  document.getElementById('cmTitle').textContent = c ? 'Edit Course' : 'Add Course';
+  document.getElementById('cmName').value = c ? c.name : '';
+  document.getElementById('cmCode').value = c ? c.code : '';
+  document.getElementById('cmEnroll').value = c ? c.enrollment : 0;
+  document.getElementById('cmCap').value = c ? c.cap : S.defaultCap;
+  const D0 = derive();
+  cmDraft = c ? (D0.byCourse.get(c.id) || []).slice().sort((a, b) => D0.num.get(a.id) - D0.num.get(b.id)).map(x => ({ id: x.id, sis: x.sis || '' })) : [];
+  cmShowTab(cmOpenTab || 'details'); cmOpenTab = null;
+  document.getElementById('cmColor').value = c ? c.color : PALETTE[S.courses.length % PALETTE.length];
+  const tl = document.getElementById('cmTeachers');
+  tl.innerHTML = S.teachers.length ? S.teachers.map(t => `<div class="toggle-row"><input type="checkbox" id="cmT${t.id}" value="${t.id}" ${c && t.quals.includes(c.id) ? 'checked' : ''}><label for="cmT${t.id}">${esc(t.name)}</label></div>`).join('')
+    : '<div class="field-hint" style="grid-column:1/-1">Add teachers first, then mark who teaches this course.</div>';
+  cmAutoCalc();
+  openModal('courseModal');
+  setTimeout(() => document.getElementById('cmName').focus(), 30);
+}
+let cmDraft = [], cmOpenTab = null;
+function cmVals() {
+  return {
+    enroll: Math.max(0, parseInt(document.getElementById('cmEnroll').value, 10) || 0),
+    cap: Math.max(1, parseInt(document.getElementById('cmCap').value, 10) || 1),
+    code: document.getElementById('cmCode').value.trim().toUpperCase() || document.getElementById('cmName').value.trim() || 'SEC',
+  };
+}
+function cmShowTab(tab) {
+  const sec = tab === 'sections';
+  document.getElementById('cmPaneSections').style.display = sec ? '' : 'none';
+  document.getElementById('cmPaneDetails').style.display = sec ? 'none' : '';
+  document.getElementById('cmTabSections').classList.toggle('active', sec);
+  document.getElementById('cmTabDetails').classList.toggle('active', !sec);
+  if (sec) cmRenderSections();
+}
+function cmAutoCalc() {
+  const { enroll, cap } = cmVals();
+  const n = cmDraft.length, rec = recommendedSections(enroll, cap);
+  document.getElementById('cmSecCount').textContent = n;
+  document.getElementById('cmAvg').innerHTML = `${n} section${n === 1 ? '' : 's'} (recommended ${rec})` +
+    (n ? ` · ≈ ${(enroll / n).toFixed(1)} students per section${enroll / n > cap ? ' <b style="color:var(--btn-danger)">— above the target class size</b>' : ''}` : '') +
+    ` · <a href="#" onclick="cmShowTab('sections');return false">Edit sections</a>`;
+  if (document.getElementById('cmPaneSections').style.display !== 'none') cmRenderStats();
+}
+function cmRenderStats() {
+  const { enroll, cap } = cmVals();
+  const n = cmDraft.length, rec = recommendedSections(enroll, cap);
+  const avg = n ? enroll / n : null;
+  document.getElementById('cmStats').innerHTML = `
+    <div class="sec-stat"><div class="k">Recommended</div><div class="v">${rec}</div><div class="s">${enroll} ÷ ${cap} = ${(enroll / cap).toFixed(2)}${enroll ? ' → ' + rec : ''}</div></div>
+    <div class="sec-stat${n !== rec ? ' warn' : ''}"><div class="k">Actual Sections</div><div class="v">${n}</div><div class="s">${n === rec ? 'Matches recommended' : (n > rec ? '+' : '') + (n - rec) + ' vs recommended'}</div></div>
+    <div class="sec-stat${avg != null && avg > cap ? ' bad' : ''}"><div class="k">Avg. Class Size</div><div class="v">${avg == null ? '—' : avg.toFixed(1)}</div><div class="s">${avg == null ? 'No sections yet' : (avg > cap ? (avg - cap).toFixed(1) + ' above' : avg < cap ? (cap - avg).toFixed(1) + ' below' : 'Right on') + ' target of ' + cap}</div></div>`;
+  const mb = document.getElementById('cmMatchBtn');
+  mb.innerHTML = `${ico('calculator')} Match Recommended (${rec})`;
+  mb.disabled = n === rec;
+  document.getElementById('cmSecCount').textContent = n;
+}
+function cmRenderSections() {
+  const { code } = cmVals();
+  const L = periodLabels();
+  document.getElementById('cmEx').textContent = code + '-03';
+  const body = document.getElementById('cmSecBody');
+  body.innerHTML = cmDraft.length ? cmDraft.map((d, i) => {
+    const sec = d.id ? secById(d.id) : null;
+    const t = sec && sec.teacherId != null ? teacherById(sec.teacherId) : null;
+    const lbl = `${code}-${d.sis.trim() || (i + 1)}`;
+    return `<tr class="${d.id ? '' : 'sec-new'}" data-i="${i}">
+      <td>${d.id ? i + 1 : 'New'}</td>
+      <td><b class="cm-lbl">${esc(lbl)}</b></td>
+      <td><input type="text" maxlength="40" data-i="${i}" value="${esc(d.sis)}" placeholder="e.g., 03" aria-label="SIS section number for section ${i + 1}"></td>
+      <td style="color:${t ? '#334155' : '#94a3b8'}">${t ? esc(t.name) : '<i>Unassigned</i>'}</td>
+      <td style="color:${sec && sec.period != null ? '#334155' : '#94a3b8'}">${sec && sec.period != null ? esc(L[sec.period]) : '—'}</td>
+      <td><button class="icon-btn danger" title="${inWhatIf() ? 'Collapse' : 'Remove'} this section" aria-label="${inWhatIf() ? 'Collapse' : 'Remove'} section ${i + 1}" onclick="cmRemoveSection(${i})">${ico('trash')}</button></td></tr>`;
+  }).join('') : '<tr><td colspan="6" style="text-align:center;color:#64748b;font-style:italic;padding:14px">No sections yet. Click <b>Add Section</b> or <b>Match Recommended</b>.</td></tr>';
+  cmRenderStats();
+  cmMarkDups();
+}
+function cmAddSection(focus = true) {
+  cmDraft.push({ id: null, sis: '' });
+  cmRenderSections(); cmAutoCalc();
+  if (focus) { const ins = document.querySelectorAll('#cmSecBody input'); const last = ins[ins.length - 1]; if (last) last.focus(); }
+}
+function cmRemoveSection(i) {
+  cmDraft.splice(i, 1);
+  cmRenderSections(); cmAutoCalc();
+}
+function cmMatchRecommended() {
+  const { enroll, cap } = cmVals();
+  const rec = recommendedSections(enroll, cap);
+  while (cmDraft.length < rec) cmDraft.push({ id: null, sis: '' });
+  if (cmDraft.length > rec) {
+    // remove new rows first, then unplaced, keeping scheduled sections where possible
+    const rank = d => { if (!d.id) return 0; const s = secById(d.id); return s ? (s.locked ? 4 : 0) + (isPlaced(s) ? 2 : 0) + (s.teacherId != null ? 1 : 0) + 1 : 0; };
+    while (cmDraft.length > rec) {
+      let worst = cmDraft.length - 1;
+      for (let i = cmDraft.length - 1; i >= 0; i--) if (rank(cmDraft[i]) < rank(cmDraft[worst])) worst = i;
+      cmDraft.splice(worst, 1);
+    }
+  }
+  cmRenderSections(); cmAutoCalc();
+}
+function cmMarkDups() {
+  const count = new Map();
+  cmDraft.forEach(d => { const k = d.sis.trim().toLowerCase(); if (k) count.set(k, (count.get(k) || 0) + 1); });
+  document.querySelectorAll('#cmSecBody input[data-i]').forEach(i => {
+    const k = i.value.trim().toLowerCase(), d = k && count.get(k) > 1;
+    i.classList.toggle('dup', !!d); i.title = d ? 'This number is used on more than one section of this course' : '';
+  });
+}
+document.getElementById('cmSecBody').addEventListener('input', e => {
+  const i = e.target.closest('input[data-i]'); if (!i) return;
+  cmDraft[+i.dataset.i].sis = i.value;
+  cmMarkDups();
+  i.closest('tr').querySelector('.cm-lbl').textContent = `${cmVals().code}-${i.value.trim() || (+i.dataset.i + 1)}`;
+});
+document.getElementById('cmSecBody').addEventListener('keydown', e => {
+  const i = e.target.closest('input[data-i]'); if (!i) return;
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const all = [...document.querySelectorAll('#cmSecBody input')];
+    const n = all[all.indexOf(i) + 1];
+    if (n) { n.focus(); n.select(); } else cmAddSection();
+  }
+});
+document.getElementById('cmSecBody').addEventListener('paste', e => {
+  const i = e.target.closest('input[data-i]'); if (!i) return;
+  const lines = (e.clipboardData || window.clipboardData).getData('text').replace(/\r/g, '').split('\n');
+  while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+  if (lines.length < 2) return;
+  e.preventDefault();
+  let k = +i.dataset.i;
+  lines.forEach(line => { if (!cmDraft[k]) cmDraft.push({ id: null, sis: '' }); cmDraft[k++].sis = (line.split('\t').map(x => x.trim()).filter(Boolean).pop() || '').slice(0, 40); });
+  cmRenderSections(); cmAutoCalc();
+  toast(`Filled ${lines.length} section${lines.length === 1 ? '' : 's'}.`);
+});
+['cmCode', 'cmName'].forEach(id => document.getElementById(id).addEventListener('input', () => { if (document.getElementById('cmPaneSections').style.display !== 'none') cmRenderSections(); }));
+function saveCourseModal() {
+  const name = document.getElementById('cmName').value.trim();
+  if (!name) { toast('Give the course a name.'); return; }
+  saveState();
+  let c = editingCourseId ? courseById(editingCourseId) : null;
+  if (!c) { c = { id: uid() }; S.courses.push(c); }
+  c.name = name;
+  c.code = document.getElementById('cmCode').value.trim().toUpperCase();
+  c.enrollment = Math.max(0, parseInt(document.getElementById('cmEnroll').value, 10) || 0);
+  c.cap = Math.max(1, parseInt(document.getElementById('cmCap').value, 10) || S.defaultCap);
+  c.color = document.getElementById('cmColor').value;
+  S.teachers.forEach(t => {
+    const box = document.getElementById('cmT' + t.id);
+    if (!box) return;
+    const has = t.quals.includes(c.id);
+    if (box.checked && !has) t.quals.push(c.id);
+    if (!box.checked && has) t.quals = t.quals.filter(id => id !== c.id);
+  });
+  // Apply the section list from the Sections tab
+  const keep = new Set(cmDraft.filter(d => d.id).map(d => d.id));
+  const gone = S.sections.filter(x => x.courseId === c.id && !keep.has(x.id));
+  const goneOnGrid = gone.filter(isPlaced).length;
+  S.sections = S.sections.filter(x => !(x.courseId === c.id && !keep.has(x.id)));
+  if (gone.some(x => x.id === selectedSec)) selectedSec = null;
+  // Keep table order: re-create sections so their ids follow the table order
+  const ordered = [];
+  cmDraft.forEach(d => {
+    let sec = d.id ? secById(d.id) : null;
+    if (!sec) { sec = { id: uid(), courseId: c.id, teacherId: null, period: null, locked: false }; S.sections.push(sec); }
+    const v = d.sis.trim().slice(0, 40);
+    if (v) sec.sis = v; else delete sec.sis;
+    ordered.push(sec);
+  });
+  c.sections = ordered.length;
+  c.auto = c.sections === recommendedSections(c.enrollment, c.cap) && (c.auto !== false);
+  closeModal('courseModal');
+  render();
+  const added = cmDraft.filter(d => !d.id).length;
+  if (added || gone.length) toast(`${c.name}: ${added ? added + ' section' + (added === 1 ? '' : 's') + ' added' : ''}${added && gone.length ? ', ' : ''}${gone.length ? gone.length + (inWhatIf() ? ' collapsed' : ' removed') + (goneOnGrid ? ` (${goneOnGrid} taken off the grid)` : '') : ''}.`, 3500);
+}
+
+function openTeacherModal(tid) {
+  editingTeacherId = tid;
+  const t = tid ? teacherById(tid) : null;
+  const wb = document.getElementById('tmWhatIfBtn');
+  if (t && !activeScn().main) {
+    wb.style.display = '';
+    wb.style.color = t.removed ? 'var(--btn-green)' : 'var(--btn-danger)';
+    wb.innerHTML = t.removed ? `${ico('user-check')} Restore Teacher` : `${ico('user-x')} Remove in This What-If`;
+    wb.onclick = () => { closeModal('teacherModal'); t.removed ? restoreTeacher(t.id) : removeTeacherWhatIf(t.id); };
+  } else wb.style.display = 'none';
+  document.getElementById('tmTitle').textContent = t ? 'Edit Teacher' : 'Add Teacher';
+  document.getElementById('tmName').value = t ? t.name : '';
+  document.getElementById('tmRoom').value = t ? (t.room || '') : '';
+  document.getElementById('tmMax').value = t ? t.maxSections : Math.max(0, S.periods - 1);
+  const locked = t ? Object.keys(t.preps).filter(p => t.preps[p] === 'locked').map(Number).sort((a, b) => a - b) : [];
+  const L = periodLabels();
+  document.getElementById('tmPrep').innerHTML = `<option value="">None</option>` + L.map((l, p) => `<option value="${p}">${esc(l)}</option>`).join('');
+  document.getElementById('tmPrep').value = locked.length ? String(locked[0]) : '';
+  const cl = document.getElementById('tmCourses');
+  cl.innerHTML = S.courses.length ? S.courses.map(c => `<div class="toggle-row"><input type="checkbox" id="tmC${c.id}" value="${c.id}" ${t && t.quals.includes(c.id) ? 'checked' : ''}><label for="tmC${c.id}"><span class="swatch" style="display:inline-block;width:10px;height:10px;background:${c.color};vertical-align:-1px"></span> ${esc(c.name)}</label></div>`).join('')
+    : '<div class="field-hint" style="grid-column:1/-1">Add courses first, then mark what this teacher teaches.</div>';
+  openModal('teacherModal');
+  setTimeout(() => document.getElementById('tmName').focus(), 30);
+}
+function saveTeacherModal() {
+  const name = document.getElementById('tmName').value.trim();
+  if (!name) { toast('Give the teacher a name.'); return; }
+  saveState();
+  let t = editingTeacherId ? teacherById(editingTeacherId) : null;
+  const isNew = !t;
+  if (!t) { t = { id: uid(), preps: {}, quals: [] }; if (!activeScn().main) t.whatIfNew = true; S.teachers.push(t); }
+  t.name = name;
+  t.room = document.getElementById('tmRoom').value.trim();
+  t.maxSections = clampInt(document.getElementById('tmMax').value, 0, 12, Math.max(0, S.periods - 1));
+  t.quals = S.courses.filter(c => { const b = document.getElementById('tmC' + c.id); return b && b.checked; }).map(c => c.id);
+  const pv = document.getElementById('tmPrep').value;
+  const lockedNow = Object.keys(t.preps).filter(p => t.preps[p] === 'locked').map(Number).sort((a, b) => a - b);
+  const firstLocked = lockedNow.length ? lockedNow[0] : null;
+  const newP = pv === '' ? null : +pv;
+  if (newP !== firstLocked) {
+    if (firstLocked != null) delete t.preps[firstLocked];
+    if (newP != null) {
+      const occ = S.sections.find(s => s.teacherId === t.id && s.period === newP);
+      if (occ) {
+        if (occ.locked) { toast('A locked section is in that period — prep not set.'); }
+        else { occ.teacherId = null; occ.period = null; t.preps[newP] = 'locked'; toast('The section in that period moved to the tray.'); }
+      } else t.preps[newP] = 'locked';
+    }
+  }
+  closeModal('teacherModal');
+  render();
+  if (isNew && t.whatIfNew) toast(`${t.name} added to this what-if only.`);
+}
+
+// Generic confirm
+function confirmBox(title, html, okLabel) {
+  return new Promise(resolve => {
+    document.getElementById('cfTitle').textContent = title;
+    document.getElementById('cfText').innerHTML = html;
+    const ok = document.getElementById('cfOk'), cancel = document.getElementById('cfCancel');
+    ok.textContent = okLabel || 'Continue';
+    const done = v => { closeModal('confirmModal'); ok.onclick = cancel.onclick = null; resolve(v); };
+    ok.onclick = () => done(true);
+    cancel.onclick = () => done(false);
+    openModal('confirmModal');
+  });
+}
+
+// ════════════════════════════════════════════════
+//  OPTIMIZER
+// ════════════════════════════════════════════════
+function openOptimizeModal() {
+  if (!S.teachers.length || !S.sections.length) { toast('Add teachers and courses before optimizing.'); return; }
+  openModal('optModal');
+}
+function runOptimizeFromModal() {
+  const opts = {
+    mode: document.querySelector('input[name=optMode]:checked').value,
+    quals: document.getElementById('optQuals').checked,
+    spread: document.getElementById('optSpread').checked,
+    balance: document.getElementById('optBalance').checked,
+    preps: document.getElementById('optPreps').checked,
+    autoPrep: document.getElementById('optAutoPrep').checked
+  };
+  closeModal('optModal');
+  openModal('busy');
+  setTimeout(() => {
+    try { optimize(opts); }
+    catch (err) { console.error(err); toast('Optimization failed — nothing changed.'); }
+    closeModal('busy');
+  }, 40);
+}
+
+function optimize(opts) {
+  const P = S.periods;
+  const D = derive();
+  saveState();
+
+  if (opts.mode === 'rebuild') {
+    S.teachers.forEach(t => Object.keys(t.preps).forEach(p => { if (t.preps[p] === 'auto') delete t.preps[p]; }));
+  }
+
+  // Which sections move?
+  const movable = [], fixed = [];
+  S.sections.forEach(s => {
+    const placed = isPlaced(s);
+    if (placed && (s.locked || opts.mode === 'fill')) fixed.push(s);
+    else movable.push(s);
+  });
+  // Teacher pinned = teacher chosen with no period yet (or a locked, unplaced section with a teacher)
+  const pinned = new Map();
+  movable.forEach(s => {
+    if (s.teacherId != null && (!isPlaced(s) || s.locked)) pinned.set(s.id, s.teacherId);
+  });
+
+  const courseSecCount = new Map();
+  S.sections.forEach(s => courseSecCount.set(s.courseId, (courseSecCount.get(s.courseId) || 0) + 1));
+  const totalSeats = S.sections.reduce((a, s) => a + D.enroll.get(s.id), 0);
+  const target = totalSeats / P || 1;
+
+  const teachers = activeTeachers();
+  const tIndex = new Map(teachers.map((t, i) => [t.id, i]));
+  const capOf = teachers.map(t => {
+    const np = Object.keys(t.preps).length;
+    const reserve = (opts.autoPrep && np === 0) ? 1 : 0;
+    return Math.max(0, Math.min(t.maxSections, P - np - reserve));
+  });
+
+  const candTeachers = new Map();
+  movable.forEach(s => {
+    if (pinned.has(s.id) && tIndex.has(pinned.get(s.id))) { candTeachers.set(s.id, [tIndex.get(pinned.get(s.id))]); return; }
+    pinned.delete(s.id);
+    const list = [];
+    teachers.forEach((t, i) => { if (!opts.quals || canTeach(t, s.courseId)) list.push(i); });
+    candTeachers.set(s.id, list);
+  });
+
+  const ITER = Math.max(60, Math.min(500, Math.floor(400000 / Math.max(1, movable.length * teachers.length * P))));
+  let best = null;
+
+  for (let it = 0; it < ITER; it++) {
+    const occ = teachers.map(t => { const a = Array(P).fill(false); Object.keys(t.preps).forEach(p => { a[+p] = true; }); return a; });
+    const load = Array(teachers.length).fill(0);
+    const tCourses = teachers.map(() => new Set());
+    const seats = Array(P).fill(0);
+    const cp = new Map();
+    const cpGet = cid => { if (!cp.has(cid)) cp.set(cid, Array(P).fill(0)); return cp.get(cid); };
+
+    fixed.forEach(s => {
+      const ti = tIndex.get(s.teacherId);
+      occ[ti][s.period] = true; load[ti]++; tCourses[ti].add(s.courseId);
+      seats[s.period] += D.enroll.get(s.id); cpGet(s.courseId)[s.period]++;
+    });
+
+    const order = [...movable].map(s => ({ s, k: (pinned.has(s.id) ? 0 : 100) + candTeachers.get(s.id).length * 3 + (courseSecCount.get(s.courseId) || 0) * 0.5 + (it ? Math.random() * 6 : 0) }))
+      .sort((a, b) => a.k - b.k).map(x => x.s);
+
+    const assign = new Map();
+    const leftovers = [];
+    let cost = 0, unplaced = 0;
+
+    for (const s of order) {
+      const e = D.enroll.get(s.id);
+      const nSec = courseSecCount.get(s.courseId) || 1;
+      const allowed = Math.ceil(nSec / P);
+      const cps = cpGet(s.courseId);
+      let bestC = Infinity, bt = -1, bp = -1, bRaw = 0;
+      for (const ti of candTeachers.get(s.id)) {
+        if (load[ti] >= capOf[ti]) continue;
+        const newCourse = !tCourses[ti].has(s.courseId);
+        for (let p = 0; p < P; p++) {
+          if (occ[ti][p]) continue;
+          let c = 0;
+          if (opts.spread && cps[p] >= allowed) c += 14 * (cps[p] - allowed + 1);
+          if (opts.balance) {
+            const before = seats[p] - target, after = seats[p] + e - target;
+            c += 6 * (after * after - before * before) / (target * target);
+          }
+          if (opts.preps && newCourse) c += 3 + 2.5 * tCourses[ti].size;
+          c += 0.35 * load[ti];
+          if (!canTeach(teachers[ti], s.courseId)) c += 20;
+          const noisy = c + (it ? Math.random() * 1.2 : 0);
+          if (noisy < bestC) { bestC = noisy; bt = ti; bp = p; bRaw = c; }
+        }
+      }
+      if (bt < 0) { leftovers.push(s); continue; }
+      occ[bt][bp] = true; load[bt]++; tCourses[bt].add(s.courseId);
+      seats[bp] += e; cps[bp]++;
+      assign.set(s.id, [bt, bp]);
+      cost += bRaw;
+    }
+    // Repair: free a slot for each leftover by moving one movable section to a teacher with room
+    const placedMovable = order.filter(x => assign.has(x.id));
+    for (const s of leftovers) {
+      let done = false;
+      for (const ti of candTeachers.get(s.id)) {
+        if (done) break;
+        for (const x of placedMovable) {
+          if (done) break;
+          const [xt, xp] = assign.get(x.id);
+          if (xt !== ti) continue;
+          for (const tj of candTeachers.get(x.id)) {
+            if (tj === ti || load[tj] >= capOf[tj]) continue;
+            const fp = occ[tj].findIndex(v => !v);
+            if (fp < 0) continue;
+            const ex = D.enroll.get(x.id), es = D.enroll.get(s.id);
+            occ[tj][fp] = true; load[tj]++; tCourses[tj].add(x.courseId);
+            seats[fp] += ex; cpGet(x.courseId)[fp]++;
+            cpGet(x.courseId)[xp]--; seats[xp] -= ex;
+            assign.set(x.id, [tj, fp]);
+            seats[xp] += es; cpGet(s.courseId)[xp]++; tCourses[ti].add(s.courseId);
+            assign.set(s.id, [ti, xp]);
+            placedMovable.push(s);
+            cost += 6;
+            done = true;
+            break;
+          }
+        }
+      }
+      if (!done) unplaced++;
+    }
+    // Final evaluation: penalize course-period doubling and seat imbalance directly
+    let finalScore = unplaced * 10000 + cost;
+    if (opts.balance) seats.forEach(v => { finalScore += 4 * Math.pow((v - target) / target, 2); });
+    if (opts.preps) tCourses.forEach(set => { finalScore += Math.pow(Math.max(0, set.size - 2), 2) * 4; });
+    if (!best || finalScore < best.score) best = { score: finalScore, assign, unplaced };
+  }
+
+  // Apply best
+  movable.forEach(s => {
+    const a = best.assign.get(s.id);
+    if (a) { s.teacherId = teachers[a[0]].id; s.period = a[1]; }
+    else { s.teacherId = pinned.has(s.id) ? pinned.get(s.id) : null; s.period = null; }
+  });
+
+  // Suggest preps for teachers without one
+  let prepsAdded = 0;
+  if (opts.autoPrep) {
+    const prepCount = Array(P).fill(0);
+    teachers.forEach(t => Object.keys(t.preps).forEach(p => prepCount[+p]++));
+    teachers.forEach(t => {
+      if (Object.keys(t.preps).length) return;
+      const free = [];
+      for (let p = 0; p < P; p++) if (!S.sections.some(s => s.teacherId === t.id && s.period === p)) free.push(p);
+      if (!free.length) return;
+      free.sort((a, b) => prepCount[a] - prepCount[b]);
+      t.preps[free[0]] = 'auto'; prepCount[free[0]]++; prepsAdded++;
+    });
+  }
+
+  render();
+  const placedNow = S.sections.filter(isPlaced).length;
+  const msg = best.unplaced
+    ? `Placed ${placedNow} of ${S.sections.length} sections. ${best.unplaced} couldn't fit — check teacher course lists, max sections, or preps.`
+    : `All ${S.sections.length} sections placed${prepsAdded ? ` · ${prepsAdded} suggested prep${prepsAdded === 1 ? '' : 's'} added` : ''}.`;
+  toast(msg, 5000);
+}
+
+// ════════════════════════════════════════════════
+//  FILES & EXPORT
+// ════════════════════════════════════════════════
+function getTimestamp() {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+function fileBase() {
+  const dept = (S.dept || 'Department').replace(/[^a-z0-9]+/gi, '');
+  const scn = activeScn();
+  const tag = scn.main ? '' : '_' + scn.name.replace(/[^a-z0-9]+/gi, '');
+  return `MasterSchedule_${dept}${tag}_${getTimestamp()}`;
+}
+function downloadBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function saveFile() {
+  activeScn().state = S;
+  const data = JSON.stringify(Object.assign({ savedAt: new Date().toISOString() }, W), null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const dept = (mainScn().state.dept || 'Department').replace(/[^a-z0-9]+/gi, '');
+  const name = `MasterSchedule_${dept}_${getTimestamp()}.json`;
+  if (window.showSaveFilePicker) {
+    try {
+      const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Master Schedule', accept: { 'application/json': ['.json'] } }] });
+      const w = await h.createWritable(); await w.write(blob); await w.close();
+      toast('Schedule file saved.');
+      return;
+    } catch (err) { if (err && err.name === 'AbortError') return; }
+  }
+  downloadBlob(blob, name);
+  toast('Schedule file downloaded.');
+}
+document.getElementById('fileInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const obj = JSON.parse(ev.target.result);
+      if (obj && Array.isArray(obj.scenarios)) {
+        const ws = normalizeWorkspace(obj);
+        const apply = () => {
+          W = ws; S = activeScn().state;
+          Object.keys(histories).forEach(k => delete histories[k]);
+          historyStack = []; document.getElementById('btnUndo').disabled = true;
+          selectedSec = null; syncSetupInputs(); render();
+          toast(`Opened ${file.name} · ${ws.scenarios.length} schedule${ws.scenarios.length === 1 ? '' : 's'}`);
+        };
+        if (W.scenarios.length > 1 || S.sections.length) {
+          confirmBox('Open File', `Replace the Main Schedule and all what-ifs here with <b>${esc(file.name)}</b>? Save a file first if you want to keep them.`, 'Open').then(ok => { if (ok) apply(); });
+        } else apply();
+        return;
+      }
+      if (!obj || !Array.isArray(obj.courses) || !Array.isArray(obj.teachers) || !Array.isArray(obj.sections)) throw new Error('bad');
+      saveState();
+      S = normalizeState(obj);
+      delete S.savedAt;
+      selectedSec = null;
+      syncSetupInputs(); render();
+      toast(`Opened ${file.name} into “${activeScn().name}”`);
+    } catch (err) { toast("That file isn't a Master Schedule save file."); }
+  };
+  reader.readAsText(file);
+});
+function csvCell(v) { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function exportCSV() {
+  const D = derive();
+  const L = periodLabels();
+  const rows = [['Teacher', 'Room', ...L, 'Sections', 'Max']];
+  S.teachers.forEach(t => {
+    const row = [t.name + (t.removed ? ' (removed in what-if)' : t.whatIfNew ? ' (new in what-if)' : ''), t.room || ''];
+    let n = 0;
+    if (t.removed) { for (let p = 0; p < S.periods; p++) row.push('REMOVED'); row.push(0, t.maxSections); rows.push(row); return; }
+    for (let p = 0; p < S.periods; p++) {
+      if (t.preps[p]) { row.push('PREP'); continue; }
+      const s = D.cell.get(t.id + '|' + p);
+      if (s) { const c = courseById(s.courseId); row.push(`${c.name} (${secLabel(s, D)}, ${D.enroll.get(s.id)})`); n++; }
+      else row.push('');
+    }
+    row.push(n, t.maxSections);
+    rows.push(row);
+  });
+  const un = S.sections.filter(s => !isPlaced(s));
+  if (un.length) {
+    rows.push([]); rows.push(['Unassigned Sections']);
+    un.forEach(s => { const c = courseById(s.courseId); rows.push([`${c.name} (${secLabel(s, D)}, ${D.enroll.get(s.id)})`]); });
+  }
+  const csv = rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+  downloadBlob(new Blob([csv], { type: 'text/csv' }), fileBase() + '.csv');
+  toast('CSV exported.');
+}
+
+// ════════════════════════════════════════════════
+//  ENROLLMENT TABLE
+// ════════════════════════════════════════════════
+let etRows = [];
+const ET_FIELDS = ['name', 'code', 'enrollment', 'cap'];
+
+function openEnrollTable() {
+  etRows = S.courses.map(c => ({ id: c.id, name: c.name, code: c.code, enrollment: c.enrollment, cap: c.cap, auto: c.auto,
+    sections: S.sections.filter(s => s.courseId === c.id).length, color: c.color }));
+  if (!etRows.length) for (let i = 0; i < 3; i++) etRows.push(etBlankRow(i));
+  etRender();
+  openModal('enrollModal');
+  setTimeout(() => { const f = document.querySelector('#etBody input'); if (f) f.focus(); }, 30);
+}
+function etBlankRow(i) {
+  return { id: null, name: '', code: '', enrollment: 0, cap: S.defaultCap, auto: true, sections: 0, color: PALETTE[(S.courses.length + (i || 0)) % PALETTE.length] };
+}
+function etSections(r) { return r.auto ? recommendedSections(r.enrollment, r.cap) : r.sections; }
+function etRender() {
+  document.getElementById('etBody').innerHTML = etRows.map((r, i) => `
+    <tr class="${r.id ? '' : 'new-row'}" data-i="${i}">
+      <td><span class="swatch" style="background:${r.color}" title="${r.id ? '' : 'New course'}"></span></td>
+      <td><input type="text" data-f="name" value="${esc(r.name)}" placeholder="Course name"></td>
+      <td><input type="text" data-f="code" value="${esc(r.code)}" placeholder="CODE" maxlength="10"></td>
+      <td><input type="number" data-f="enrollment" value="${r.enrollment}" min="0"></td>
+      <td><input type="number" data-f="cap" value="${r.cap}" min="1"></td>
+      <td style="text-align:center"><input type="checkbox" data-f="auto" ${r.auto ? 'checked' : ''} title="Calculate sections from enrollment"></td>
+      <td><input type="number" data-f="sections" value="${etSections(r)}" min="0" max="60" ${r.auto ? 'disabled' : ''}></td>
+      <td class="calc" data-avg></td>
+      <td><button class="icon-btn danger" data-del="${i}" title="Remove row" aria-label="Remove row">${ico('trash')}</button></td>
+    </tr>`).join('');
+  etRows.forEach((r, i) => etUpdateRow(i));
+  etUpdateTotals();
+}
+function etUpdateRow(i) {
+  const r = etRows[i];
+  const tr = document.querySelector(`#etBody tr[data-i="${i}"]`);
+  if (!tr) return;
+  const n = etSections(r);
+  const secInput = tr.querySelector('[data-f=sections]');
+  if (r.auto) secInput.value = n;
+  secInput.disabled = r.auto;
+  const avgCell = tr.querySelector('[data-avg]');
+  const avg = n ? r.enrollment / n : 0;
+  avgCell.textContent = n ? avg.toFixed(1) : '—';
+  avgCell.classList.toggle('bad', n > 0 && avg > r.cap);
+  avgCell.title = n && avg > r.cap ? 'Above the target class size' : '';
+}
+function etUpdateTotals() {
+  const rows = etRows.filter(r => r.name.trim());
+  const students = rows.reduce((a, r) => a + r.enrollment, 0);
+  const secs = rows.reduce((a, r) => a + etSections(r), 0);
+  let slots = 0;
+  activeTeachers().forEach(t => { slots += Math.min(t.maxSections, S.periods - Object.keys(t.preps).filter(p => t.preps[p] === 'locked').length); });
+  document.getElementById('etFoot').innerHTML = `<tr><td></td><td>Totals · ${rows.length} course${rows.length === 1 ? '' : 's'}</td><td></td>
+    <td>${students.toLocaleString()}</td><td></td><td></td><td>${secs}</td><td colspan="2" style="font-weight:600;font-size:8.5pt" class="${secs > slots ? 'bad-text' : ''}">${slots} teacher slots</td></tr>`;
+  const removed = S.courses.filter(c => !etRows.some(r => r.id === c.id)).length;
+  document.getElementById('etNote').innerHTML = removed ? `<span class="bad-text">${removed} course${removed === 1 ? '' : 's'} will be deleted</span>` : (secs > slots ? 'More sections than teacher slots — some will stay unassigned.' : '');
+}
+function etAddRow(focus = true) {
+  etRows.push(etBlankRow(etRows.length));
+  etRender();
+  if (focus) { const ins = document.querySelectorAll('#etBody tr:last-child input'); if (ins[0]) ins[0].focus(); }
+}
+
+const etBody = document.getElementById('etBody');
+etBody.addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return;
+  const i = +e.target.closest('tr').dataset.i, r = etRows[i];
+  if (f === 'auto') r.auto = e.target.checked;
+  else if (f === 'name' || f === 'code') r[f] = e.target.value;
+  else if (f === 'cap') r.cap = Math.max(1, parseInt(e.target.value, 10) || 1);
+  else r[f] = Math.max(0, parseInt(e.target.value, 10) || 0);
+  etUpdateRow(i); etUpdateTotals();
+});
+etBody.addEventListener('change', e => { if (e.target.dataset.f === 'auto') { const i = +e.target.closest('tr').dataset.i; etRows[i].auto = e.target.checked; etUpdateRow(i); etUpdateTotals(); } });
+etBody.addEventListener('click', e => {
+  const del = e.target.closest('[data-del]'); if (!del) return;
+  etRows.splice(+del.dataset.del, 1);
+  etRender();
+});
+etBody.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.dataset.f) return;
+  e.preventDefault();
+  const tr = e.target.closest('tr'), f = e.target.dataset.f;
+  let next = tr.nextElementSibling;
+  if (!next) { etAddRow(false); next = document.querySelector('#etBody tr:last-child'); }
+  const inp = next.querySelector(`[data-f="${f}"]`);
+  if (inp) { inp.focus(); if (inp.select) inp.select(); }
+});
+etBody.addEventListener('paste', e => {
+  const f = e.target.dataset.f;
+  const text = (e.clipboardData || window.clipboardData).getData('text');
+  if (!f || !/[\t\n]/.test(text.trim())) return;
+  e.preventDefault();
+  const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim() !== '');
+  let i = +e.target.closest('tr').dataset.i;
+  const startCol = Math.max(0, ET_FIELDS.indexOf(f));
+  lines.forEach(line => {
+    const cells = line.split('\t');
+    if (i >= etRows.length) etRows.push(etBlankRow(etRows.length));
+    const r = etRows[i];
+    cells.forEach((v, k) => {
+      const field = ET_FIELDS[startCol + k]; if (!field) return;
+      v = v.trim();
+      if (field === 'name' || field === 'code') r[field] = field === 'code' ? v.toUpperCase().slice(0, 10) : v;
+      else { const n = parseInt(v.replace(/[^0-9]/g, ''), 10); if (!isNaN(n)) r[field] = field === 'cap' ? Math.max(1, n) : n; }
+    });
+    i++;
+  });
+  etRender();
+  toast(`Pasted ${lines.length} row${lines.length === 1 ? '' : 's'}.`);
+});
+
+function saveEnrollTable() {
+  const keep = etRows.filter(r => r.name.trim() || r.id);
+  saveState();
+  const keepIds = new Set(keep.filter(r => r.id).map(r => r.id));
+  const removedIds = S.courses.filter(c => !keepIds.has(c.id)).map(c => c.id);
+  S.courses = S.courses.filter(c => keepIds.has(c.id));
+  S.sections = S.sections.filter(s => !removedIds.includes(s.courseId));
+  S.teachers.forEach(t => { t.quals = t.quals.filter(id => !removedIds.includes(id)); });
+  const ordered = [];
+  keep.forEach(r => {
+    let c = r.id ? courseById(r.id) : null;
+    if (!c) { c = { id: uid(), color: r.color }; }
+    c.name = r.name.trim() || c.name || 'Course';
+    c.code = r.code.trim().toUpperCase();
+    c.enrollment = Math.max(0, r.enrollment | 0);
+    c.cap = Math.max(1, r.cap | 0);
+    c.auto = r.auto;
+    c.sections = etSections(r);
+    ordered.push(c);
+  });
+  S.courses = ordered;
+  S.courses.forEach(syncSections);
+  if (selectedSec && !secById(selectedSec)) selectedSec = null;
+  closeModal('enrollModal');
+  render();
+  toast(`Enrollment updated for ${ordered.length} course${ordered.length === 1 ? '' : 's'}${removedIds.length ? ` · ${removedIds.length} removed` : ''}.`);
+}
+
+// ════════════════════════════════════════════════
+//  SCENARIOS (MAIN + WHAT-IFS)
+// ════════════════════════════════════════════════
+function activeScn() { return W.scenarios.find(x => x.id === W.activeId) || W.scenarios[0]; }
+function mainScn() { return W.scenarios.find(x => x.main) || W.scenarios[0]; }
+function wrapWorkspace(state) {
+  return { app: 'humble-master-schedule', kind: 'workspace', version: 2, activeId: 'main', highlight: true,
+           scenarios: [{ id: 'main', name: 'Main Schedule', main: true, state }] };
+}
+function normalizeWorkspace(obj) {
+  if (!obj || !Array.isArray(obj.scenarios) || !obj.scenarios.length) throw new Error('bad workspace');
+  const ws = { app: 'humble-master-schedule', kind: 'workspace', version: 2, highlight: obj.highlight !== false, scenarios: [] };
+  const seen = new Set();
+  obj.scenarios.forEach((x, i) => {
+    let id = String(x.id || 'scn' + i);
+    while (seen.has(id)) id += '_';
+    seen.add(id);
+    ws.scenarios.push({ id, name: String(x.name || (x.main ? 'Main Schedule' : 'What-If ' + i)).slice(0, 40), main: !!x.main, state: normalizeState(x.state) });
+  });
+  if (!ws.scenarios.some(x => x.main)) ws.scenarios[0].main = true;
+  ws.scenarios.forEach((x, i) => { if (x.main && ws.scenarios.findIndex(y => y.main) !== i) x.main = false; });
+  const m = ws.scenarios.splice(ws.scenarios.findIndex(x => x.main), 1)[0];
+  ws.scenarios.unshift(m);
+  ws.activeId = ws.scenarios.some(x => x.id === obj.activeId) ? obj.activeId : m.id;
+  return ws;
+}
+function newScnId() { return 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+
+function switchScenario(id) {
+  if (id === W.activeId || !W.scenarios.some(x => x.id === id)) return;
+  activeScn().state = S;
+  histories[W.activeId] = historyStack;
+  W.activeId = id;
+  S = activeScn().state;
+  historyStack = histories[id] || [];
+  document.getElementById('btnUndo').disabled = historyStack.length === 0;
+  selectedSec = null;
+  syncSetupInputs();
+  render();
+}
+
+async function newWhatIf(from) {
+  const src = from === 'main' ? mainScn() : activeScn();
+  if (src.id === W.activeId) src.state = S;
+  const n = W.scenarios.filter(x => !x.main).length + 1;
+  const name = await promptBox('New What-If', `Copy of “${src.name}” — name it:`, `What-If ${n}`, 'Create');
+  if (name == null) return;
+  const scn = { id: newScnId(), name: name || `What-If ${n}`, main: false, state: JSON.parse(JSON.stringify(src.state)) };
+  scn.state.nextId = Math.max(...W.scenarios.map(x => x.state.nextId || 1), scn.state.nextId) + 100000;
+  W.scenarios.push(scn);
+  switchScenario(scn.id);
+  toast(`“${scn.name}” created. Changes here won't touch the Main Schedule.`, 3500);
+  setTimeout(() => { const t = document.querySelector('.scn-tab.active'); if (t) t.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }, 30);
+}
+async function renameScenario() {
+  const scn = activeScn();
+  const name = await promptBox('Rename', 'Name', scn.name, 'Rename');
+  if (!name) return;
+  scn.name = name;
+  render();
+}
+async function deleteScenario() {
+  const scn = activeScn();
+  if (scn.main) return;
+  if (!(await confirmBox('Delete What-If', `Delete <b>${esc(scn.name)}</b>? This can't be undone.`, 'Delete'))) return;
+  const idx = W.scenarios.indexOf(scn);
+  delete histories[scn.id];
+  W.scenarios.splice(idx, 1);
+  W.activeId = null;
+  const next = W.scenarios[Math.min(idx, W.scenarios.length - 1)];
+  W.activeId = next.id;
+  S = next.state;
+  historyStack = histories[next.id] || [];
+  document.getElementById('btnUndo').disabled = historyStack.length === 0;
+  selectedSec = null;
+  syncSetupInputs(); render();
+  toast(`Deleted “${scn.name}”.`);
+}
+async function promoteScenario() {
+  const scn = activeScn();
+  if (scn.main) return;
+  const main = mainScn();
+  const nRemoved = S.teachers.filter(t => t.removed).length;
+  if (!(await confirmBox('Make Main Schedule', `Make <b>${esc(scn.name)}</b> the Main Schedule? The current Main Schedule will be kept as a what-if named <b>Previous Main</b>.${nRemoved ? ` The ${nRemoved} removed teacher${nRemoved === 1 ? '' : 's'} will be taken off the new Main Schedule.` : ''}`, 'Make Main'))) return;
+  S.teachers = S.teachers.filter(t => !t.removed);
+  S.teachers.forEach(t => { delete t.removed; delete t.whatIfNew; delete t.removedSnap; });
+  activeScn().state = S;
+  main.main = false;
+  main.name = 'Previous Main (' + new Date().toLocaleDateString([], { month: 'short', day: 'numeric' }) + ')';
+  scn.main = true;
+  scn.name = 'Main Schedule';
+  W.scenarios.splice(W.scenarios.indexOf(scn), 1);
+  W.scenarios.unshift(scn);
+  render();
+  toast('This what-if is now the Main Schedule.');
+}
+function toggleHighlight(v) { W.highlight = v; render(); }
+
+function cellKeyMap(st) {
+  const m = new Map();
+  st.teachers.forEach(t => {
+    for (let p = 0; p < st.periods; p++) m.set(t.id + '|' + p, t.preps[p] ? 'prep' : '');
+  });
+  st.sections.forEach(x => { if (x.teacherId != null && x.period != null) m.set(x.teacherId + '|' + x.period, 'c' + x.courseId); });
+  return m;
+}
+function computeDiff() {
+  const scn = activeScn();
+  if (scn.main) return null;
+  const mine = cellKeyMap(S), theirs = cellKeyMap(mainScn().state);
+  const changed = new Set();
+  mine.forEach((v, k) => { if ((theirs.has(k) ? theirs.get(k) : '') !== v) changed.add(k); });
+  return changed;
+}
+let currentDiff = null;
+function cellDiffClass(tid, p) { return currentDiff && W.highlight && currentDiff.has(tid + '|' + p) ? ' changed' : ''; }
+
+function renderScenarios() {
+  const scn = activeScn();
+  document.getElementById('scnTabs').innerHTML = W.scenarios.map(x => `
+    <button class="scn-tab ${x.main ? 'main' : 'whatif'}${x.id === W.activeId ? ' active' : ''}" role="tab" aria-selected="${x.id === W.activeId}"
+      data-sid="${esc(x.id)}" title="${esc(x.name)}${x.main ? '' : ' (what-if) — double-click to rename'}">
+      <i class="ti ti-${x.main ? 'star' : 'git-branch'}"></i><span>${esc(x.name)}</span></button>`).join('');
+  document.getElementById('scnActions').innerHTML = scn.main
+    ? `<span class="lbl">Main Schedule</span>
+       <button class="link-btn" onclick="newWhatIf('main')"><i class="ti ti-git-branch"></i> New What-If</button>
+       <button class="link-btn" onclick="renameScenario()"><i class="ti ti-pencil"></i> Rename</button>`
+    : `<span class="lbl">What-If</span>
+       <button class="link-btn" onclick="renameScenario()"><i class="ti ti-pencil"></i> Rename</button>
+       <button class="link-btn" onclick="newWhatIf('active')"><i class="ti ti-copy"></i> Duplicate</button>
+       <button class="link-btn" onclick="promoteScenario()"><i class="ti ti-star"></i> Make Main</button>
+       <button class="link-btn danger" onclick="deleteScenario()"><i class="ti ti-trash"></i> Delete</button>`;
+  const banner = document.getElementById('scnBanner');
+  if (scn.main) { banner.style.display = 'none'; return; }
+  const main = mainScn().state;
+  const placedMain = main.sections.filter(isPlaced).length, placedHere = S.sections.filter(isPlaced).length;
+  const n = currentDiff ? currentDiff.size : 0;
+  banner.style.display = 'flex';
+  banner.innerHTML = `
+    <i class="ti ti-git-branch" style="font-size:18px"></i>
+    <div class="grow"><b>What-If: ${esc(scn.name)}</b> — changes here don't affect the Main Schedule.<br>
+      <span style="font-size:8.5pt">${n ? `<span class="legend-changed"></span> ${n} cell${n === 1 ? '' : 's'} differ from Main` : 'Identical to the Main Schedule so far'} ·
+      Sections placed: ${placedHere}/${S.sections.length} here vs ${placedMain}/${main.sections.length} in Main${(() => {
+        const r = S.teachers.filter(t => t.removed).length, nw = S.teachers.filter(t => t.whatIfNew).length;
+        return (r ? ` · <span style="color:var(--btn-danger);font-weight:700">${r} teacher${r === 1 ? '' : 's'} removed</span>` : '') + (nw ? ` · <span style="color:#006d50;font-weight:700">${nw} new teacher${nw === 1 ? '' : 's'}</span>` : '');
+      })()}</span></div>
+    <div class="toggle-row"><input type="checkbox" id="hlChanges" ${W.highlight ? 'checked' : ''} onchange="toggleHighlight(this.checked)"><label for="hlChanges">Highlight changes</label></div>
+    <button class="btn btn-secondary" onclick="promoteScenario()" style="font-size:8.5pt;padding:4px 10px"><i class="ti ti-star"></i> Make Main</button>`;
+}
+const scnTabsEl = document.getElementById('scnTabs');
+scnTabsEl.addEventListener('click', e => { const t = e.target.closest('.scn-tab'); if (t) switchScenario(t.dataset.sid); });
+scnTabsEl.addEventListener('dblclick', e => { const t = e.target.closest('.scn-tab'); if (t && t.dataset.sid === W.activeId) renameScenario(); });
+
+function promptBox(title, label, value, okLabel) {
+  return new Promise(resolve => {
+    document.getElementById('prTitle').textContent = title;
+    document.getElementById('prLabel').textContent = label;
+    const inp = document.getElementById('prInput');
+    inp.value = value || '';
+    const ok = document.getElementById('prOk'), cancel = document.getElementById('prCancel');
+    ok.textContent = okLabel || 'OK';
+    const done = v => { closeModal('promptModal'); ok.onclick = cancel.onclick = inp.onkeydown = null; resolve(v); };
+    ok.onclick = () => done(inp.value.trim());
+    cancel.onclick = () => done(null);
+    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); done(inp.value.trim()); } };
+    openModal('promptModal');
+    setTimeout(() => { inp.focus(); inp.select(); }, 30);
+  });
+}
+
+// ════════════════════════════════════════════════
+//  COLLAPSED SECTIONS (what-ifs only)
+// ════════════════════════════════════════════════
+function collapsedSections() {
+  if (!inWhatIf()) return [];
+  const M = mainScn().state;
+  const here = new Set(S.sections.map(x => x.id));
+  return M.sections.filter(x => !here.has(x.id) && courseById(x.courseId));
+}
+function mainLabel(M, sec) {
+  const c = M.courses.find(x => x.id === sec.courseId);
+  const n = M.sections.filter(x => x.courseId === sec.courseId).sort((a, b) => a.id - b.id).findIndex(x => x.id === sec.id) + 1;
+  return `${c ? (c.code || c.name) : 'Sec'}-${sec.sis || n}`;
+}
+function renderCollapsed() {
+  const card = document.getElementById('collapsedCard');
+  const list = collapsedSections();
+  if (!list.length) { card.style.display = 'none'; return; }
+  card.style.display = '';
+  const M = mainScn().state;
+  document.getElementById('collapsedCount').textContent = list.length;
+  const order = new Map(S.courses.map((c, i) => [c.id, i]));
+  document.getElementById('collapsedList').innerHTML = list.slice().sort((a, b) => (order.get(a.courseId) - order.get(b.courseId)) || a.id - b.id).map(sec => {
+    const c = courseById(sec.courseId);
+    const t = sec.teacherId != null ? M.teachers.find(x => x.id === sec.teacherId) : null;
+    const was = t && sec.period != null ? `${t.name} · ${shortLabel(sec.period)}` : t ? t.name : 'Unassigned';
+    return `<div class="col-chip" style="--cc:${c.color}">
+      <span class="cn">${esc(c.name)}</span>
+      <span class="cl">${esc(mainLabel(M, sec))}</span>
+      <span class="cw">Was: ${esc(was)}</span>
+      <button onclick="restoreCollapsed(${sec.id})" title="Bring this section back into this what-if">${ico('arrow-back-up')} Restore</button>
+    </div>`;
+  }).join('');
+}
+function restoreCollapsed(id) {
+  const m = mainScn().state.sections.find(x => x.id === id);
+  if (!m || secById(id)) return;
+  const c = courseById(m.courseId); if (!c) return;
+  saveState();
+  const sec = { id, courseId: m.courseId, teacherId: null, period: null, locked: false };
+  if (m.sis) sec.sis = m.sis;
+  const t = m.teacherId != null ? teacherById(m.teacherId) : null;
+  let back = false;
+  if (t && !t.removed && m.period != null && m.period < S.periods && !t.preps[m.period] && !S.sections.some(x => x.teacherId === t.id && x.period === m.period)) {
+    sec.teacherId = t.id; sec.period = m.period; sec.locked = !!m.locked; back = true;
+  }
+  S.sections.push(sec);
+  S.nextId = Math.max(S.nextId, id + 1);
+  c.sections = S.sections.filter(x => x.courseId === c.id).length;
+  render();
+  toast(`${mainLabel(mainScn().state, m)} restored ${back ? `to ${t.name} · ${shortLabel(m.period)}` : 'to the Unassigned tray'}.`);
+}
+
+// ════════════════════════════════════════════════
+//  PRINT: one-page grid when there are fewer than 18 teachers
+// ════════════════════════════════════════════════
+const PRINT_FIT_MAX_TEACHERS = 17;
+const PRINT_PAGE_W = 979, PRINT_PAGE_H = 739;   // landscape letter, 0.4in margins, in CSS px
+function preparePrintFit() {
+  const card = document.getElementById('gridCard');
+  const rows = focusTeacherId != null ? 1 : S.teachers.length;
+  document.body.classList.remove('print-fit');
+  card.style.removeProperty('--grid-zoom');
+  if (!rows || rows > PRINT_FIT_MAX_TEACHERS) return;
+  document.body.classList.add('print-fit');
+  // Measure the compact grid at the printed page width, then scale it down if it still doesn't fit
+  const head = document.querySelector('.pw-head .stage-header');
+  const headH = head ? head.offsetHeight + 22 : 70;
+  const avail = PRINT_PAGE_H - headH - 12;
+  const prevW = card.style.width;
+  card.style.width = PRINT_PAGE_W + 'px';
+  let zoom = 1;
+  for (let k = 0; k < 3; k++) {
+    card.style.width = (PRINT_PAGE_W / zoom) + 'px';
+    const h = card.offsetHeight;
+    if (h * zoom <= avail) break;
+    zoom = Math.max(0.4, avail / h * 0.98);
+  }
+  card.style.width = prevW;
+  card.style.setProperty('--grid-zoom', zoom.toFixed(3));
+}
+function clearPrintFit() {
+  document.body.classList.remove('print-fit');
+  document.getElementById('gridCard').style.removeProperty('--grid-zoom');
+}
+window.addEventListener('beforeprint', preparePrintFit);
+window.addEventListener('afterprint', clearPrintFit);
+
+// ════════════════════════════════════════════════
+//  SIS SECTION NUMBERS TABLE
+// ════════════════════════════════════════════════
+let sisDraft = null;
+function openSisTable() {
+  if (!S.sections.length) { toast('Add courses with sections first.'); return; }
+  sisDraft = new Map(S.sections.map(s => [s.id, s.sis || '']));
+  const f = document.getElementById('sisFilter');
+  f.innerHTML = '<option value="">All courses</option>' + S.courses.map(c => `<option value="${c.id}">${esc(c.name)}${c.code ? ' (' + esc(c.code) + ')' : ''}</option>`).join('');
+  document.getElementById('sisBlankOnly').checked = false;
+  sisRender();
+  openModal('sisModal');
+  setTimeout(() => { const i = document.querySelector('#sisBody input'); if (i) i.focus(); }, 50);
+}
+function sisRows() {
+  const D = derive();
+  const cf = document.getElementById('sisFilter').value;
+  const blank = document.getElementById('sisBlankOnly').checked;
+  const L = periodLabels();
+  const rows = [];
+  S.courses.forEach(c => {
+    if (cf && +cf !== c.id) return;
+    (D.byCourse.get(c.id) || []).slice().sort((a, b) => D.num.get(a.id) - D.num.get(b.id)).forEach(s => {
+      if (blank && (sisDraft.get(s.id) || '').trim()) return;
+      const t = s.teacherId != null ? teacherById(s.teacherId) : null;
+      rows.push({ s, c, label: secLabel(s, D, sisDraft.get(s.id)), teacher: t ? t.name : '', period: s.period != null ? L[s.period] : '' });
+    });
+  });
+  return rows;
+}
+function sisRender() {
+  const rows = sisRows();
+  document.getElementById('sisBody').innerHTML = rows.length ? rows.map(r => `<tr>
+    <td><span class="swatch" style="background:${r.c.color}"></span></td>
+    <td>${esc(r.c.name)}</td><td><b class="sis-lbl">${esc(r.label)}</b></td>
+    <td class="${r.teacher ? '' : 'muted'}">${r.teacher ? esc(r.teacher) : '<i>Unassigned</i>'}</td>
+    <td class="${r.period ? '' : 'muted'}">${r.period ? esc(r.period) : '—'}</td>
+    <td><input type="text" maxlength="40" data-sid="${r.s.id}" value="${esc(sisDraft.get(r.s.id) || '')}" placeholder="SIS #" aria-label="SIS number for ${esc(r.label)}"></td></tr>`).join('')
+    : '<tr><td colspan="6" style="text-align:center;color:#64748b;font-style:italic;padding:14px">No sections to show.</td></tr>';
+  sisMarkDups();
+}
+function sisMarkDups() {
+  const count = new Map();
+  const keyOf = (id, v) => { const sec = secById(id); return v.trim() ? (sec ? sec.courseId : 0) + '|' + v.trim().toLowerCase() : ''; };
+  sisDraft.forEach((v, id) => { const k = keyOf(id, v); if (k) count.set(k, (count.get(k) || 0) + 1); });
+  let dups = 0;
+  document.querySelectorAll('#sisBody input').forEach(i => {
+    const k = keyOf(+i.dataset.sid, i.value);
+    const d = k && count.get(k) > 1;
+    i.classList.toggle('dup', !!d);
+    i.title = d ? 'This number is used on more than one section of this course' : '';
+  });
+  count.forEach(n => { if (n > 1) dups++; });
+  const filled = [...sisDraft.values()].filter(v => v.trim()).length;
+  document.getElementById('sisNote').innerHTML = `${filled}/${sisDraft.size} sections numbered` + (dups ? ` · <span style="color:var(--btn-danger);font-weight:700">${dups} duplicate number${dups === 1 ? '' : 's'}</span>` : '');
+}
+function sisClearShown() {
+  document.querySelectorAll('#sisBody input').forEach(i => { i.value = ''; sisDraft.set(+i.dataset.sid, ''); });
+  sisMarkDups();
+}
+document.getElementById('sisBody').addEventListener('input', e => {
+  const i = e.target.closest('input[data-sid]'); if (!i) return;
+  sisDraft.set(+i.dataset.sid, i.value); sisMarkDups();
+  const sec = secById(+i.dataset.sid); i.closest('tr').querySelector('.sis-lbl').textContent = secLabel(sec, derive(), i.value);
+});
+document.getElementById('sisBody').addEventListener('keydown', e => {
+  const i = e.target.closest('input[data-sid]'); if (!i) return;
+  if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const all = [...document.querySelectorAll('#sisBody input')];
+    const n = all[all.indexOf(i) + (e.key === 'ArrowUp' || (e.key === 'Enter' && e.shiftKey) ? -1 : 1)];
+    if (n) { n.focus(); n.select(); }
+  }
+});
+document.getElementById('sisBody').addEventListener('paste', e => {
+  const i = e.target.closest('input[data-sid]'); if (!i) return;
+  const text = (e.clipboardData || window.clipboardData).getData('text');
+  const lines = text.replace(/\r/g, '').split('\n');
+  while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+  if (lines.length < 2) return;
+  e.preventDefault();
+  const all = [...document.querySelectorAll('#sisBody input')];
+  let k = all.indexOf(i), used = 0;
+  lines.forEach(line => {
+    const inp = all[k++]; if (!inp) return;
+    const v = line.split('\t').map(x => x.trim()).filter(Boolean).pop() || '';
+    inp.value = v.slice(0, 40); sisDraft.set(+inp.dataset.sid, inp.value); used++;
+  });
+  sisMarkDups();
+  toast(`Filled ${used} section${used === 1 ? '' : 's'}${lines.length > used ? ` (${lines.length - used} extra line${lines.length - used === 1 ? '' : 's'} ignored)` : ''}.`);
+});
+function saveSisTable() {
+  const changes = [];
+  sisDraft.forEach((v, id) => { const s = secById(id); if (!s) return; v = v.trim().slice(0, 40); if ((s.sis || '') !== v) changes.push([s, v]); });
+  closeModal('sisModal');
+  if (!changes.length) { toast('No changes to SIS numbers.'); return; }
+  saveState();
+  changes.forEach(([s, v]) => { if (v) s.sis = v; else delete s.sis; });
+  render();
+  toast(`Updated SIS numbers on ${changes.length} section${changes.length === 1 ? '' : 's'}.`);
+}
+
+// ════════════════════════════════════════════════
+//  CHANGES FROM MAIN (what-if report)
+// ════════════════════════════════════════════════
+let chgFilter = 'all';
+function computeChanges(M, C) {
+  const out = { settings: [], teachers: [], courses: [], sections: [], avgsize: [], preps: [] };
+  const add = (grp, kind, item, from, to, extra) => out[grp].push(Object.assign({ kind, item, from: from ?? '', to: to ?? '' }, extra || {}));
+  const mC = new Map(M.courses.map(c => [c.id, c])), cC = new Map(C.courses.map(c => [c.id, c]));
+  const mT = new Map(M.teachers.map(t => [t.id, t])), cT = new Map(C.teachers.map(t => [t.id, t]));
+  const cname = (map, id) => { const c = map.get(id); return c ? c.name : 'Course'; };
+  const qualTxt = (map, t) => t.quals.length ? t.quals.map(id => { const c = map.get(id); return c ? (c.code || c.name) : ''; }).filter(Boolean).join(', ') : 'Any course';
+
+  // Settings
+  if (M.periods !== C.periods) add('settings', 'changed', 'Number of periods', M.periods, C.periods);
+  if ((M.periodLabels || '') !== (C.periodLabels || '')) add('settings', 'changed', 'Period labels', M.periodLabels || 'Default', C.periodLabels || 'Default');
+  if (M.defaultCap !== C.defaultCap) add('settings', 'changed', 'Default target class size', M.defaultCap, C.defaultCap);
+
+  // Teachers
+  C.teachers.forEach(t => {
+    const m = mT.get(t.id);
+    const placedHere = C.sections.filter(x => x.teacherId === t.id && x.period != null).length;
+    if (!m) { add('teachers', 'added', t.name, '—', `New teacher${t.room ? ' · Rm ' + t.room : ''} · ${placedHere} section${placedHere === 1 ? '' : 's'}`, { tid: t.id }); return; }
+    if (t.removed) {
+      const had = M.sections.filter(x => x.teacherId === t.id && x.period != null).length;
+      add('teachers', 'removed', t.name, `${had} section${had === 1 ? '' : 's'}`, 'Removed', { tid: t.id });
+      return;
+    }
+    if (m.name !== t.name) add('teachers', 'changed', `${t.name} · name`, m.name, t.name, { tid: t.id });
+    if ((m.room || '') !== (t.room || '')) add('teachers', 'changed', `${t.name} · room`, m.room || 'None', t.room || 'None', { tid: t.id });
+    if (m.maxSections !== t.maxSections) add('teachers', 'changed', `${t.name} · max sections`, m.maxSections, t.maxSections, { tid: t.id });
+    const qa = qualTxt(mC, m), qb = qualTxt(cC, t);
+    if (qa !== qb) add('teachers', 'changed', `${t.name} · courses they teach`, qa, qb, { tid: t.id });
+  });
+  M.teachers.forEach(m => { if (!cT.has(m.id)) add('teachers', 'removed', m.name, 'On Main', 'Deleted'); });
+
+  // Courses
+  C.courses.forEach(c => {
+    const m = mC.get(c.id);
+    const nC = C.sections.filter(x => x.courseId === c.id).length;
+    if (!m) { add('courses', 'added', c.name, '—', `${c.enrollment} students · ${nC} section${nC === 1 ? '' : 's'}`); return; }
+    const nM = M.sections.filter(x => x.courseId === c.id).length;
+    if (m.name !== c.name) add('courses', 'changed', `${c.name} · name`, m.name, c.name);
+    if ((m.code || '') !== (c.code || '')) add('courses', 'changed', `${c.name} · code`, m.code || 'None', c.code || 'None');
+    if (m.enrollment !== c.enrollment) add('courses', 'changed', `${c.name} · enrollment`, m.enrollment, `${c.enrollment} (${c.enrollment > m.enrollment ? '+' : ''}${c.enrollment - m.enrollment})`);
+    if (m.cap !== c.cap) add('courses', 'changed', `${c.name} · target class size`, m.cap, c.cap);
+    if (nM !== nC) {
+      const cSet = new Set(C.sections.map(x => x.id));
+      const nCol = M.sections.filter(x => x.courseId === c.id && !cSet.has(x.id)).length;
+      add('courses', 'changed', `${c.name} · sections`, nM, `${nC} (${nC > nM ? '+' : ''}${nC - nM})${nCol ? ` · ${nCol} collapsed` : ''}`);
+    }
+  });
+  M.courses.forEach(m => { if (!cC.has(m.id)) add('courses', 'removed', m.name, `${m.enrollment} students`, 'Deleted'); });
+
+  // Average class size (enrollment ÷ sections)
+  const avgOf = (st, c) => { const n = st.sections.filter(x => x.courseId === c.id).length; return n ? c.enrollment / n : null; };
+  const fmtAvg = (v, c, d = '') => v == null ? 'No sections' : `${v.toFixed(1)} students${d}${v > c.cap ? ` · above target of ${c.cap}` : ''}`;
+  C.courses.forEach(c => {
+    const m = mC.get(c.id);
+    if (!m) return;
+    const a = avgOf(M, m), b = avgOf(C, c);
+    if (a == null && b == null) return;
+    if (a != null && b != null && Math.abs(a - b) < 0.05) return;
+    const d = (a != null && b != null) ? ` (${b > a ? '+' : ''}${(b - a).toFixed(1)})` : '';
+    add('avgsize', 'changed', c.name, fmtAvg(a, m), fmtAvg(b, c, d));
+  });
+
+  // Individual sections collapsed (deleted) or added in this what-if
+  const lblFor = (st, map, sec) => {
+    const c = map.get(sec.courseId);
+    const n = st.sections.filter(x => x.courseId === sec.courseId).sort((a, b) => a.id - b.id).findIndex(x => x.id === sec.id) + 1;
+    return `${c ? (c.code || c.name) : 'Sec'}-${sec.sis || n}`;
+  };
+  const where = (st, sec) => {
+    const t = sec.teacherId != null ? st.teachers.find(x => x.id === sec.teacherId) : null;
+    return t && sec.period != null ? `${t.name} · ${shortLabel(sec.period)}` : t ? `${t.name} · no period` : 'Unassigned';
+  };
+  const cIds = new Set(C.sections.map(x => x.id)), mIds = new Set(M.sections.map(x => x.id));
+  M.sections.forEach(sec => {
+    if (cIds.has(sec.id) || !cC.has(sec.courseId)) return;
+    add('sections', 'collapsed', `${lblFor(M, mC, sec)} · ${cname(mC, sec.courseId)}`, where(M, sec), 'Collapsed', { secCollapsed: true });
+  });
+  C.sections.forEach(sec => {
+    if (mIds.has(sec.id) || !mC.has(sec.courseId)) return;
+    add('sections', 'added', `${lblFor(C, cC, sec)} · ${cname(cC, sec.courseId)}`, '—', `New section · ${where(C, sec)}`, { tid: sec.teacherId });
+  });
+  // Sections moved to a different teacher and/or period (listed by section number for the SIS)
+  const orderOf = new Map(C.courses.map((c, i) => [c.id, i]));
+  C.sections.filter(sec => mIds.has(sec.id))
+    .sort((a, b) => (orderOf.get(a.courseId) - orderOf.get(b.courseId)) || (a.id - b.id))
+    .forEach(sec => {
+      const m = M.sections.find(x => x.id === sec.id);
+      const mWhere = where(M, m), cWhere = where(C, sec);
+      if (mWhere === cWhere) return;
+      const newT = sec.teacherId !== m.teacherId;
+      add('sections', 'moved', `${lblFor(C, cC, sec)} · ${cname(cC, sec.courseId)}`, mWhere,
+        cWhere + (sec.teacherId == null && m.teacherId != null ? ' (needs a teacher)' : newT ? '' : ' (period change)'), { tid: sec.teacherId });
+    });
+
+  // Sections: added first, then moved, then collapsed (order within each kept)
+  const secRank = { added: 0, moved: 1, collapsed: 2 };
+  out.sections.sort((x, y) => (secRank[x.kind] ?? 3) - (secRank[y.kind] ?? 3));
+
+  // Prep period changes (section moves are listed under Sections)
+  const prepOf = (st, tid, p) => { const t = st.teachers.find(x => x.id === tid); return t && t.preps[p] ? (t.preps[p] === 'locked' ? 'Prep (locked)' : 'Prep (suggested)') : ''; };
+  const P = Math.max(M.periods, C.periods);
+  C.teachers.forEach(t => {
+    if (t.removed) return;
+    const isNew = !mT.has(t.id);
+    for (let p = 0; p < P; p++) {
+      const a = isNew ? '' : prepOf(M, t.id, p), b = prepOf(C, t.id, p);
+      if (a === b) continue;
+      const kind = !a ? 'added' : !b ? 'removed' : 'changed';
+      add('preps', kind, `${t.name} · ${shortLabel(p)}`, a || 'No prep', b || 'No prep', { tid: t.id, p });
+    }
+  });
+  return out;
+}
+
+function setChgFilter(f) { chgFilter = f; renderChanges(); }
+function renderChanges() {
+  const card = document.getElementById('changesCard');
+  const scn = activeScn();
+  if (scn.main) { card.style.display = 'none'; return; }
+  card.style.display = '';
+  const ch = computeChanges(mainScn().state, S);
+  const groups = [['settings', 'Settings'], ['teachers', 'Teachers'], ['sections', 'Sections (collapsed & moved)'], ['courses', 'Courses & Enrollment'], ['avgsize', 'Average Class Size'], ['preps', 'Prep Periods']];
+  const total = groups.reduce((a, [k]) => a + ch[k].length, 0);
+  document.getElementById('changesCount').textContent = total;
+  const counts = { all: total, added: 0, removed: 0, collapsed: 0, moved: 0, changed: 0 };
+  groups.forEach(([k]) => ch[k].forEach(r => counts[r.kind]++));
+  document.getElementById('chgFilters').innerHTML = [['all', 'All'], ['added', 'Added'], ['removed', 'Removed'], ['collapsed', 'Collapsed'], ['moved', 'Moved'], ['changed', 'Changed']]
+    .map(([k, l]) => `<button class="${chgFilter === k ? 'on' : ''}" onclick="setChgFilter('${k}')">${l} ${counts[k]}</button>`).join('');
+  const wrap = document.getElementById('changesWrap');
+  if (!total) { wrap.innerHTML = '<div class="chg-empty">No changes yet — this what-if matches the Main Schedule.</div>'; return; }
+  let h = '<table class="chg"><thead><tr><th style="width:80px"></th><th>What</th><th>Main Schedule</th><th></th><th>This What-If</th></tr></thead><tbody>';
+  let shown = 0;
+  groups.forEach(([k, label]) => {
+    const rows = ch[k].filter(r => chgFilter === 'all' || r.kind === chgFilter);
+    if (!rows.length) return;
+    h += `<tr class="grp"><td colspan="5">${label} · ${rows.length}</td></tr>`;
+    rows.forEach(r => {
+      shown++;
+      const link = r.tid != null && teacherById(r.tid) && !teacherById(r.tid).removed;
+      h += `<tr${link ? ` class="chg-row-link" data-chg-focus="${r.tid}" title="Show only this teacher"` : ''}>
+        <td><span class="chg-kind ${r.kind}">${r.kind.toUpperCase()}</span></td>
+        <td>${esc(r.item)}</td><td class="from">${esc(r.from)}</td><td class="arrow">→</td><td class="to">${esc(r.to)}</td></tr>`;
+    });
+  });
+  h += '</tbody></table>';
+  wrap.innerHTML = shown ? h : `<div class="chg-empty">No ${chgFilter} items.</div>`;
+}
+document.getElementById('changesWrap').addEventListener('click', e => {
+  const r = e.target.closest('[data-chg-focus]');
+  if (!r) return;
+  const tid = +r.dataset.chgFocus;
+  if (focusTeacherId !== tid) toggleFocus(tid);
+  else document.getElementById('stage-panel').scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+// ════════════════════════════════════════════════
+//  WHAT-IF TEACHER CHANGES (remove / restore)
+// ════════════════════════════════════════════════
+function removeTeacherWhatIf(tid) {
+  const t = teacherById(tid);
+  if (!t || t.removed) return;
+  if (activeScn().main) { toast('Removing a teacher is only for what-ifs. Use Delete on the Main Schedule.'); return; }
+  saveState();
+  const mine = S.sections.filter(s => s.teacherId === tid);
+  t.removedSnap = mine.filter(isPlaced).map(s => ({ id: s.id, p: s.period, locked: s.locked }));
+  mine.forEach(s => { s.teacherId = null; s.period = null; s.locked = false; });
+  t.removed = true;
+  if (focusTeacherId === tid) focusTeacherId = null;
+  render();
+  toast(`${t.name} removed in this what-if. ${mine.length} section${mine.length === 1 ? '' : 's'} moved to the tray.`, 3500);
+}
+function restoreTeacher(tid) {
+  const t = teacherById(tid);
+  if (!t || !t.removed) return;
+  saveState();
+  t.removed = false;
+  let back = 0;
+  (t.removedSnap || []).forEach(r => {
+    const sec = secById(r.id);
+    if (!sec || isPlaced(sec) || (sec.teacherId != null && sec.teacherId !== tid)) return;
+    if (t.preps[r.p] || S.sections.some(x => x.teacherId === tid && x.period === r.p)) return;
+    sec.teacherId = tid; sec.period = r.p; sec.locked = r.locked; back++;
+  });
+  delete t.removedSnap;
+  render();
+  toast(`${t.name} restored${back ? ` with ${back} section${back === 1 ? '' : 's'} put back` : ''}.`);
+}
+
+// ════════════════════════════════════════════════
+//  FOCUS ON ONE TEACHER
+// ════════════════════════════════════════════════
+let focusTeacherId = null;
+let focusQualsOnly = true;
+function focusTeacher() {
+  if (focusTeacherId == null) return null;
+  const t = teacherById(focusTeacherId);
+  if (!t) focusTeacherId = null;
+  return t || null;
+}
+function toggleFocus(tid) {
+  focusTeacherId = focusTeacherId === tid ? null : tid;
+  render();
+  if (focusTeacherId != null) document.getElementById('stage-panel').scrollTo({ top: 0, behavior: 'smooth' });
+}
+function setFocusQuals(v) { focusQualsOnly = v; render(); }
+function renderFocusBar() {
+  const bar = document.getElementById('focusBar');
+  const t = focusTeacher();
+  if (!t) { bar.style.display = 'none'; return; }
+  const quals = t.quals.map(id => courseById(id)).filter(Boolean).map(c => c.code || c.name);
+  bar.style.display = 'flex';
+  bar.innerHTML = `<i class="ti ti-search" style="font-size:16px"></i>
+    <div class="grow">Showing only <b>${esc(t.name)}</b>${t.room ? ` · Rm ${esc(t.room)}` : ''} and the unassigned sections.</div>
+    ${t.quals.length ? `<div class="toggle-row"><input type="checkbox" id="focusQuals" ${focusQualsOnly ? 'checked' : ''} onchange="setFocusQuals(this.checked)"><label for="focusQuals" title="${esc(quals.join(', '))}">Only sections they can teach</label></div>` : ''}
+    <button class="btn btn-secondary" style="font-size:8.5pt;padding:4px 10px" onclick="toggleFocus(${t.id})"><i class="ti ti-x"></i> Show All Teachers</button>`;
+}
+
+// ════════════════════════════════════════════════
+//  TEACHER ORDERING
+// ════════════════════════════════════════════════
+let tDragId = null;
+function moveTeacher(id, toIndex) {
+  const from = S.teachers.findIndex(t => t.id === id);
+  if (from < 0) return false;
+  toIndex = Math.max(0, Math.min(S.teachers.length, toIndex));
+  if (toIndex === from || toIndex === from + 1) return false;
+  saveState();
+  const [t] = S.teachers.splice(from, 1);
+  S.teachers.splice(toIndex > from ? toIndex - 1 : toIndex, 0, t);
+  return true;
+}
+function lastName(n) {
+  const parts = String(n).replace(/^(mr|mrs|ms|mx|dr|coach)\.?\s+/i, '').trim().split(/\s+/);
+  return parts[parts.length - 1] || '';
+}
+function sortTeachers(by) {
+  if (S.teachers.length < 2) return;
+  const cmp = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+  const sorted = [...S.teachers].sort((a, b) => {
+    if (by === 'room') { if (!a.room !== !b.room) return a.room ? -1 : 1; return cmp(a.room, b.room) || cmp(a.name, b.name); }
+    if (by === 'last') return cmp(lastName(a.name), lastName(b.name)) || cmp(a.name, b.name);
+    return cmp(a.name.replace(/^(mr|mrs|ms|mx|dr|coach)\.?\s+/i, ''), b.name.replace(/^(mr|mrs|ms|mx|dr|coach)\.?\s+/i, ''));
+  });
+  if (sorted.every((t, i) => t === S.teachers[i])) { toast('Teachers are already in that order.'); return; }
+  saveState();
+  S.teachers = sorted;
+  render();
+  toast(`Teachers sorted by ${by === 'room' ? 'room' : by === 'last' ? 'last name' : 'name'}.`);
+}
+const tList = document.getElementById('teacherList');
+function clearTeacherDropMarks() { tList.querySelectorAll('.drop-before, .drop-after, .dragging').forEach(x => x.classList.remove('drop-before', 'drop-after', 'dragging')); }
+tList.addEventListener('dragstart', e => {
+  const item = e.target.closest && e.target.closest('.t-item');
+  if (!item) return;
+  tDragId = +item.dataset.tid;
+  e.dataTransfer.effectAllowed = 'move';
+  try { e.dataTransfer.setData('text/plain', 'teacher-' + tDragId); } catch (err) {}
+  item.classList.add('dragging');
+});
+tList.addEventListener('dragover', e => {
+  if (tDragId == null) return;
+  const item = e.target.closest('.t-item');
+  if (!item) return;
+  e.preventDefault();
+  const r = item.getBoundingClientRect();
+  const after = e.clientY > r.top + r.height / 2;
+  tList.querySelectorAll('.drop-before, .drop-after').forEach(x => { if (x !== item) x.classList.remove('drop-before', 'drop-after'); });
+  item.classList.toggle('drop-after', after);
+  item.classList.toggle('drop-before', !after);
+});
+tList.addEventListener('drop', e => {
+  if (tDragId == null) return;
+  const item = e.target.closest('.t-item');
+  e.preventDefault();
+  if (item) {
+    const idx = S.teachers.findIndex(t => t.id === +item.dataset.tid);
+    const after = item.classList.contains('drop-after');
+    if (moveTeacher(tDragId, idx + (after ? 1 : 0))) render();
+  }
+  tDragId = null;
+  clearTeacherDropMarks();
+});
+tList.addEventListener('dragend', () => { tDragId = null; clearTeacherDropMarks(); });
+tList.addEventListener('keydown', e => {
+  const grip = e.target.closest('.grip');
+  if (!grip || !e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  e.preventDefault();
+  const id = +grip.closest('.t-item').dataset.tid;
+  const idx = S.teachers.findIndex(t => t.id === id);
+  if (moveTeacher(id, e.key === 'ArrowUp' ? idx - 1 : idx + 2)) {
+    render();
+    const g = tList.querySelector(`.t-item[data-tid="${id}"] .grip`);
+    if (g) g.focus();
+  }
+});
+
+// ════════════════════════════════════════════════
+//  COURSE ORDERING
+// ════════════════════════════════════════════════
+function moveCourse(id, toIndex) {
+  const from = S.courses.findIndex(c => c.id === id);
+  if (from < 0) return false;
+  toIndex = Math.max(0, Math.min(S.courses.length, toIndex));
+  if (toIndex === from || toIndex === from + 1) return false;
+  saveState();
+  const [c] = S.courses.splice(from, 1);
+  S.courses.splice(toIndex > from ? toIndex - 1 : toIndex, 0, c);
+  return true;
+}
+function avgSize(c) {
+  const n = S.sections.filter(s => s.courseId === c.id).length;
+  return n ? c.enrollment / n : -1;   // courses with no sections go last
+}
+function sortCourses(by) {
+  if (S.courses.length < 2) return;
+  const cmp = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+  const sorted = [...S.courses].sort((a, b) => {
+    if (by === 'enrollment') return b.enrollment - a.enrollment || cmp(a.name, b.name);
+    if (by === 'avg') return avgSize(b) - avgSize(a) || cmp(a.name, b.name);
+    if (by === 'code') { if (!a.code !== !b.code) return a.code ? -1 : 1; return cmp(a.code, b.code) || cmp(a.name, b.name); }
+    return cmp(a.name, b.name);
+  });
+  if (sorted.every((c, i) => c === S.courses[i])) { toast('Courses are already in that order.'); return; }
+  saveState();
+  S.courses = sorted;
+  render();
+  toast(`Courses sorted by ${by === 'enrollment' ? 'enrollment (largest first)' : by === 'avg' ? 'average class size (largest first)' : by}.`);
+}
+// Shared drag/keyboard reordering for a sidebar list
+function makeReorderable(listEl, itemSel, idAttr, moveFn, listArr) {
+  let dragId = null;
+  const clear = () => listEl.querySelectorAll('.drop-before, .drop-after, .dragging').forEach(x => x.classList.remove('drop-before', 'drop-after', 'dragging'));
+  listEl.addEventListener('dragstart', e => {
+    const item = e.target.closest && e.target.closest(itemSel);
+    if (!item) return;
+    dragId = +item.dataset[idAttr];
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', idAttr + '-' + dragId); } catch (err) {}
+    item.classList.add('dragging');
+  });
+  listEl.addEventListener('dragover', e => {
+    if (dragId == null) return;
+    const item = e.target.closest(itemSel);
+    if (!item) return;
+    e.preventDefault();
+    const r = item.getBoundingClientRect();
+    const after = e.clientY > r.top + r.height / 2;
+    listEl.querySelectorAll('.drop-before, .drop-after').forEach(x => { if (x !== item) x.classList.remove('drop-before', 'drop-after'); });
+    item.classList.toggle('drop-after', after);
+    item.classList.toggle('drop-before', !after);
+  });
+  listEl.addEventListener('drop', e => {
+    if (dragId == null) return;
+    const item = e.target.closest(itemSel);
+    e.preventDefault();
+    if (item) {
+      const idx = listArr().findIndex(x => x.id === +item.dataset[idAttr]);
+      if (moveFn(dragId, idx + (item.classList.contains('drop-after') ? 1 : 0))) render();
+    }
+    dragId = null; clear();
+  });
+  listEl.addEventListener('dragend', () => { dragId = null; clear(); });
+  listEl.addEventListener('keydown', e => {
+    const grip = e.target.closest('.grip');
+    if (!grip || !e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    const id = +grip.closest(itemSel).dataset[idAttr];
+    const idx = listArr().findIndex(x => x.id === id);
+    if (moveFn(id, e.key === 'ArrowUp' ? idx - 1 : idx + 2)) {
+      render();
+      const g = listEl.querySelector(`${itemSel}[data-${idAttr}="${id}"] .grip`);
+      if (g) g.focus();
+    }
+  });
+}
+makeReorderable(document.getElementById('courseList'), '.c-item', 'cid', moveCourse, () => S.courses);
+
+// ════════════════════════════════════════════════
+//  TOAST & KEYBOARD
+// ════════════════════════════════════════════════
+let toastTimer = null;
+function toast(msg, ms) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2600);
+}
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const open = document.querySelector('.modal-back.show:not(#busy)');
+    if (open) { if (open.id === 'confirmModal') document.getElementById('cfCancel').click(); else if (open.id === 'promptModal') document.getElementById('prCancel').click(); else closeModal(open.id); return; }
+    if (selectedSec) { selectedSec = null; render(); return; }
+    if (focusTeacherId != null) { focusTeacherId = null; render(); }
+    return;
+  }
+  const tag = (e.target.tagName || '').toUpperCase();
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (document.querySelector('.modal-back.show')) return;
+  if ((e.key === 'Backspace' || e.key === 'Delete') && selectedSec) {
+    e.preventDefault(); actionUnassignSelected();
+  } else if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
+    e.preventDefault(); actionUndo();
+  } else if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+    e.preventDefault(); saveFile();
+  }
+});
+document.querySelectorAll('.modal-back').forEach(m => m.addEventListener('mousedown', e => {
+  if (e.target === m && m.id !== 'busy') { if (m.id === 'confirmModal') document.getElementById('cfCancel').click(); else if (m.id === 'promptModal') document.getElementById('prCancel').click(); else closeModal(m.id); }
+}));
+['cmName', 'cmCode', 'cmEnroll', 'cmCap'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') saveCourseModal(); }));
+['tmName', 'tmRoom', 'tmMax'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') saveTeacherModal(); }));
+
+// ════════════════════════════════════════════════
+//  COLLAPSIBLE SIDEBAR CARDS
+// ════════════════════════════════════════════════
+const CARD_KEY = 'humbleMasterSchedule_cards';
+function cardKey(card) { return card.querySelector('.opt-group-title').textContent.trim(); }
+function saveCardState() {
+  const closed = [...document.querySelectorAll('.split-left .opt-group.collapsed')].map(cardKey);
+  lsSet(CARD_KEY, JSON.stringify(closed));
+  updateCollapseAllBtn();
+}
+function setCardCollapsed(card, closed) {
+  card.classList.toggle('collapsed', closed);
+  card.querySelector('.opt-group-header').setAttribute('aria-expanded', String(!closed));
+}
+function updateCollapseAllBtn() {
+  const cards = [...document.querySelectorAll('.split-left .opt-group')];
+  const allClosed = cards.every(c => c.classList.contains('collapsed'));
+  const btn = document.getElementById('btnCollapseAll');
+  btn.querySelector('span').textContent = allClosed ? 'Expand all' : 'Collapse all';
+  btn.querySelector('i').className = 'ti ti-' + (allClosed ? 'fold-down' : 'fold');
+}
+function toggleAllCards() {
+  const cards = [...document.querySelectorAll('.split-left .opt-group')];
+  const allClosed = cards.every(c => c.classList.contains('collapsed'));
+  cards.forEach(c => setCardCollapsed(c, !allClosed));
+  saveCardState();
+}
+function initCollapsibleCards() {
+  let closed = [];
+  try { closed = JSON.parse(lsGet(CARD_KEY) || '[]'); } catch (e) {}
+  document.querySelectorAll('.split-left .opt-group').forEach(card => {
+    const head = card.querySelector('.opt-group-header');
+    let right = head.querySelector('.hdr-btn');
+    const wrap = document.createElement('div');
+    wrap.className = 'hdr-right';
+    if (right) wrap.appendChild(right);
+    const chev = document.createElement('span');
+    chev.className = 'collapse-chev';
+    chev.innerHTML = ico('chev');
+    wrap.appendChild(chev);
+    head.appendChild(wrap);
+    head.setAttribute('role', 'button');
+    head.tabIndex = 0;
+    const toggle = () => { setCardCollapsed(card, !card.classList.contains('collapsed')); saveCardState(); };
+    head.addEventListener('click', e => { if (!e.target.closest('.hdr-btn')) toggle(); });
+    head.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === head) { e.preventDefault(); toggle(); } });
+    setCardCollapsed(card, closed.includes(cardKey(card)));
+  });
+  updateCollapseAllBtn();
+}
+// Open the Section Properties card when a section gets selected
+function revealInspector() {
+  const card = document.getElementById('inspector').closest('.opt-group');
+  if (card.classList.contains('collapsed')) { setCardCollapsed(card, false); saveCardState(); }
+}
+
+// ════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════
+window.onload = () => {
+  initCollapsibleCards();
+  const saved = lsGet(LS_KEY);
+  let loaded = false;
+  if (saved) {
+    try {
+      const obj = JSON.parse(saved);
+      W = Array.isArray(obj.scenarios) ? normalizeWorkspace(obj) : wrapWorkspace(normalizeState(obj));
+      S = activeScn().state;
+      loaded = true;
+    } catch (e) { loaded = false; }
+  }
+  if (!loaded) { buildSample(); W = wrapWorkspace(S); }
+  syncSetupInputs();
+  render();
+  if (!loaded) toast('Sample Science department loaded. Click Optimize Schedule to try it.', 4000);
+};
+</script>
+</body>
+</html>
