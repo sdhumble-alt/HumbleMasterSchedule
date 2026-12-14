@@ -404,7 +404,12 @@ table.cov td.num, table.cov th.num { text-align: center; }
 
 /* Scenario tabs */
 .scn-wrap { position: sticky; top: 0; z-index: 5; background: var(--app-panel-bg); padding-bottom: 8px; margin-bottom: 4px; }
-.scn-bar { display: flex; align-items: flex-end; gap: 4px; border-bottom: 1.5px solid var(--card-border); }
+.scn-bar { display: flex; align-items: center; gap: 6px; }
+.scn-select { flex: 1; min-width: 0; font-size: 10pt; font-weight: 700; color: #1e2a3a; padding: 6px 8px; border: 1.5px solid var(--card-border); border-radius: 7px; background: #fff; cursor: pointer; font-family: Arial, sans-serif; }
+.scn-select:focus { outline: none; border-color: var(--btn-primary); box-shadow: 0 0 0 2px rgba(50,102,173,.18); }
+.scn-wrap.is-whatif .scn-select { border-color: #9bbbe3; background: #f5f9ff; }
+.scn-ico { flex-shrink: 0; width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; background: #fdf3e7; color: #b45309; }
+.scn-wrap.is-whatif .scn-ico { background: #e8f0fb; color: var(--btn-primary); }
 .scn-tabs { display: flex; gap: 3px; overflow-x: auto; flex: 1; min-width: 0; scrollbar-width: thin; }
 .scn-tab {
   display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border: 1.5px solid var(--card-border); border-bottom: none;
@@ -418,7 +423,7 @@ table.cov td.num, table.cov th.num { text-align: center; }
 .scn-tab.main i { color: #b45309; }
 .scn-tab.whatif i { color: var(--btn-primary); }
 .scn-add {
-  flex-shrink: 0; width: 28px; height: 28px; margin-bottom: 3px; border-radius: 6px; border: 1.5px dashed var(--card-border); background: #fff;
+  flex-shrink: 0; width: 30px; height: 30px; border-radius: 6px; border: 1.5px dashed var(--card-border); background: #fff;
   color: var(--btn-primary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700;
 }
 .scn-add:hover { border-color: var(--btn-primary); background: #eef3fb; }
@@ -582,7 +587,7 @@ body.print-fit #gridCard tr.removed-row br { display: none; }
       <button class="top-btn" onclick="document.getElementById('fileInput').click()" title="Load a saved schedule file"><i class="ti ti-folder-open"></i> Load</button>
       <button class="top-btn" onclick="actionNewBlank()" title="Start a new blank schedule"><i class="ti ti-file-plus"></i> New</button>
       <button class="top-btn" onclick="window.print()" title="Print the schedule"><i class="ti ti-printer"></i> Print</button>
-      <div class="toolbar-ver">V 1.0.0 &mdash; 2026-12-14</div>
+      <div class="toolbar-ver">V 1.0.1 &mdash; 2026-12-14</div>
     </div>
   </header>
 
@@ -594,7 +599,8 @@ body.print-fit #gridCard tr.removed-row br { display: none; }
         <!-- Scenario tabs -->
         <div class="scn-wrap">
           <div class="scn-bar">
-            <div class="scn-tabs" id="scnTabs" role="tablist"></div>
+            <span class="scn-ico" id="scnIco"></span>
+            <select id="scnSelect" class="scn-select" aria-label="Choose the Main Schedule or a what-if" onchange="switchScenario(this.value)"></select>
             <button class="scn-add" onclick="newWhatIf('main')" title="New what-if (copy of the Main Schedule)"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           </div>
           <div class="scn-actions" id="scnActions"></div>
@@ -2517,7 +2523,6 @@ async function newWhatIf(from) {
   W.scenarios.push(scn);
   switchScenario(scn.id);
   toast(`“${scn.name}” created. Changes here won't touch the Main Schedule.`, 3500);
-  setTimeout(() => { const t = document.querySelector('.scn-tab.active'); if (t) t.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }, 30);
 }
 async function renameScenario() {
   const scn = activeScn();
@@ -2584,10 +2589,14 @@ function cellDiffClass(tid, p) { return currentDiff && W.highlight && currentDif
 
 function renderScenarios() {
   const scn = activeScn();
-  document.getElementById('scnTabs').innerHTML = W.scenarios.map(x => `
-    <button class="scn-tab ${x.main ? 'main' : 'whatif'}${x.id === W.activeId ? ' active' : ''}" role="tab" aria-selected="${x.id === W.activeId}"
-      data-sid="${esc(x.id)}" title="${esc(x.name)}${x.main ? '' : ' (what-if) — double-click to rename'}">
-      <i class="ti ti-${x.main ? 'star' : 'git-branch'}"></i><span>${esc(x.name)}</span></button>`).join('');
+  const sel = document.getElementById('scnSelect');
+  const mains = W.scenarios.filter(x => x.main), whatifs = W.scenarios.filter(x => !x.main);
+  sel.innerHTML = mains.map(x => `<option value="${esc(x.id)}">★ ${esc(x.name)}</option>`).join('') +
+    (whatifs.length ? `<optgroup label="What-Ifs (${whatifs.length})">${whatifs.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>` : '');
+  sel.value = W.activeId;
+  sel.title = scn.main ? 'Main Schedule' : `What-if: ${scn.name}`;
+  document.querySelector('.scn-wrap').classList.toggle('is-whatif', !scn.main);
+  document.getElementById('scnIco').innerHTML = ico(scn.main ? 'star' : 'git-branch');
   document.getElementById('scnActions').innerHTML = scn.main
     ? `<span class="lbl">Main Schedule</span>
        <button class="link-btn" onclick="newWhatIf('main')"><i class="ti ti-git-branch"></i> New What-If</button>
@@ -2614,9 +2623,7 @@ function renderScenarios() {
     <div class="toggle-row"><input type="checkbox" id="hlChanges" ${W.highlight ? 'checked' : ''} onchange="toggleHighlight(this.checked)"><label for="hlChanges">Highlight changes</label></div>
     <button class="btn btn-secondary" onclick="promoteScenario()" style="font-size:8.5pt;padding:4px 10px"><i class="ti ti-star"></i> Make Main</button>`;
 }
-const scnTabsEl = document.getElementById('scnTabs');
-scnTabsEl.addEventListener('click', e => { const t = e.target.closest('.scn-tab'); if (t) switchScenario(t.dataset.sid); });
-scnTabsEl.addEventListener('dblclick', e => { const t = e.target.closest('.scn-tab'); if (t && t.dataset.sid === W.activeId) renameScenario(); });
+
 
 function promptBox(title, label, value, okLabel) {
   return new Promise(resolve => {
